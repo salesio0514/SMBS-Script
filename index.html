@@ -17,6 +17,20 @@
 
 /* Compact interface refinement */
 .layout{max-width:1080px;margin:22px auto;grid-template-columns:190px minmax(0,1fr);gap:18px}.topbar{height:62px}.sidebar{padding:11px;border-radius:14px}.navbtn{padding:9px 8px;font-size:13px}.side-label{padding:6px 8px}.pagehead{margin:0 0 15px}.pagehead h1{font-size:24px;margin:5px 0}.pagehead p{font-size:13px}.panel{padding:20px;border-radius:14px;margin-bottom:12px;box-shadow:none}.panel h2{margin-bottom:12px}.homecard{padding:15px;border-radius:13px}.homecard p{margin-bottom:10px}.field{margin:12px 0}.subpanel{padding:13px;margin:10px 0}.stepcount{margin-bottom:12px}.notice-list{gap:6px}.notice-item{padding:9px;border-radius:10px}.input,select,textarea{padding:10px 11px;border-radius:9px}.btn{padding:9px 12px;border-radius:9px;font-size:13px}@media(max-width:800px){.layout{margin:14px auto;gap:12px}.panel{padding:16px}.pagehead h1{font-size:21px}}
+
+/* Plain administrative interface */
+:root{--blue:#2676b9;--blue2:#edf4fa;--ink:#202a35;--muted:#687582;--line:#d9e0e6;--bg:#f7f8fa;--white:#fff;--shadow:none}
+body{background:#f7f8fa;color:#202a35;font-size:14px}
+.topbar{height:58px;box-shadow:none;padding:0 max(20px,calc((100vw - 1100px)/2))}
+.brand{font-size:16px;letter-spacing:0}.brand-mark{width:30px;height:30px;border-radius:4px;background:#2676b9;font-size:15px}.brand small{font-size:9px;letter-spacing:.5px}
+.layout{max-width:1100px;margin:24px auto;grid-template-columns:205px minmax(0,1fr);gap:22px}
+.sidebar{border-radius:4px;padding:10px;box-shadow:none}.side-label{letter-spacing:.3px;color:#89939c}.navbtn{border-radius:4px;padding:9px}.navbtn.active{background:#edf4fa;color:#185f98}.navnum{border-radius:3px}
+.pagehead{margin:0 0 16px}.eyebrow{font-size:10px;letter-spacing:.5px;color:#71808d}.pagehead h1{font-size:23px;font-weight:700;letter-spacing:-.4px;margin:5px 0}.pagehead p{font-size:13px;color:#66727d}
+.panel,.homecard{border:1px solid #dce2e7;border-radius:4px;box-shadow:none;background:#fff}.panel{padding:20px;margin-bottom:12px}.homecard{padding:16px}.homecard h3{font-size:14px}.homecard p{font-size:12px;color:#65717c}
+.input,select,textarea{border:1px solid #cbd4dc;border-radius:3px;padding:9px 10px;box-shadow:none!important}.input:focus,select:focus,textarea:focus{border-color:#6b9fc8;box-shadow:0 0 0 2px #edf4fa!important}
+.btn{border:1px solid #cbd4dc;border-radius:3px;padding:8px 12px;font-weight:600;box-shadow:none}.btn.primary{background:#2676b9;border-color:#2676b9}.btn.soft{background:#edf4fa;border-color:#d6e3ed;color:#205f91}
+.subpanel,.notice-item,.preview{border-radius:3px}.subpanel{padding:13px}.notice-item{padding:9px}.grip,.iconbtn{border-radius:3px}.tag,.badge{border-radius:3px}.filedrop{border-radius:3px;background:#fafbfc}.progress{border-radius:0}.progress span{border-radius:0}
+@media(max-width:800px){.layout{margin:14px auto;gap:12px}.panel{padding:15px}.topbar{padding:0 14px}}
 </style>
 </head>
 <body>
@@ -49,6 +63,8 @@ const roles=["교장선생님","교감선생님","성무감","교무기획부장
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fresh=()=>({date:todayISO(),opening:"",classPeriod:"",classTypes:[],musicMode:"auto",musicManual:"",massGrade:"",massClass:"",shelterMode:"auto",shelterDate:todayISO(),shelterGrade:"1",lunchMode:"auto",lunchManual:"",notices:["","",""],noticeOrder:["창체","음악사랑반","미사","쉼터","점심메뉴","기타 공지사항 1","기타 공지사항 2","기타 공지사항 3"],role:"교장선생님",customRole:"",speaker:"",birthdayRows:[],people:[],active:0,school:{apiKey:"",officeCode:"",schoolCode:""},savedAt:null});
 let state=load();
+state.school=Object.assign({apiKey:"",institutionCode:""},state.school||{});
+if(!state.school.institutionCode&&state.school.schoolCode)state.school.institutionCode=state.school.schoolCode;
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return Object.assign(fresh(),x||{});}catch(e){return fresh();}}
 function save(){state.savedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -65,8 +81,8 @@ function home(){
  '<div class="homegrid">'+
  '<section class="homecard"><div class="eyebrow">NEW SCRIPT</div><h3>새 방송 대본 작성</h3><p>방송일, 오프닝, 공지사항, 생일자, 본명상 진행자를 순서대로 입력합니다.</p><button class="btn primary" data-go="1">대본 작성 시작</button></section>'+
  '<section class="homecard"><div class="eyebrow">DATA MANAGEMENT</div><h3>생일자·축일 명단</h3><p>엑셀 파일을 미리 등록합니다. 4단계에서는 방송일 기준으로 해당자를 조회해 미리보기만 제공합니다.</p><div class="filedrop"><input type="file" id="birthdayFile" accept=".xlsx,.xls,.csv"></div><div class="hint">권장 열: 날짜, 유형, 학년, 반, 성명, 부서, 세례명, 구분</div><div class="inline" style="margin-top:10px"><button class="btn" id="templateBtn">엑셀 양식 받기</button><span class="badge">'+(state.birthdayRows.length)+'건 등록</span></div></section>'+
- '<section class="homecard"><div class="eyebrow">SPEAKER DIRECTORY</div><h3>본명상 진행자 명단</h3><p>직책별 성명을 미리 등록합니다. 5단계에서는 등록된 성명만 선택할 수 있습니다.</p><div id="peopleList">'+(people.length?people.map((p,i)=>'<div class="fileline"><span><b>'+esc(p.name)+'</b> <span class="badge">'+esc(p.role||"기타")+'</span></span><button class="iconbtn" data-delete-person="'+i+'">×</button></div>').join(""):'<div class="empty">등록된 진행자가 없습니다.</div>')+'</div><div class="field"><label>직책</label><select id="newPersonRole">'+roles.map(r=>'<option>'+r+'</option>').join("")+'</select></div><div class="field hidden" id="newCustomRoleWrap"><label>직위 입력</label><input class="input" id="newCustomRole" placeholder="직위를 입력하십시오."></div><div class="field"><label>성명</label><div class="inline"><input class="input" id="newPersonName" placeholder="성명 입력"><button class="btn primary" id="addPerson">등록</button></div></div></section>'+
- '<section class="homecard"><div class="eyebrow">LOCAL SETTINGS</div><h3>자동 연동 설정</h3><p>점심메뉴 자동 조회를 위한 NEIS Open API 정보입니다. API 키와 학교 코드는 사용자가 직접 입력해야 합니다.</p><div class="field"><label>NEIS 인증키</label><input class="input" id="apiKey" type="password" value="'+esc(state.school.apiKey)+'" placeholder="인증키"></div><div class="row"><div class="field"><label>교육청 코드</label><input class="input" id="officeCode" value="'+esc(state.school.officeCode)+'" placeholder="예: G10"></div><div class="field"><label>학교 코드</label><input class="input" id="schoolCode" value="'+esc(state.school.schoolCode)+'" placeholder="학교 코드"></div></div><button class="btn" id="saveSchool">연동 설정 저장</button><div class="hint">연동 정보는 이 브라우저에만 저장됩니다. 서버로 전송하지 않습니다.</div></section>'+
+ '<section class="homecard"><h3>본명상 진행자 명단</h3><p>직책과 성명을 등록합니다.</p><div class="inline" style="justify-content:space-between;margin:8px 0 12px"><span class="small">'+people.length+'명 등록</span><button class="btn" id="exportPeople">JSON 내보내기</button></div><div id="peopleList">'+(people.length?people.map((p,i)=>'<div class="fileline"><span><b>'+esc(p.name)+'</b> <span class="badge">'+esc(p.role||"기타")+'</span></span><button class="iconbtn" data-delete-person="'+i+'">×</button></div>').join(""):'<div class="empty">등록된 진행자가 없습니다.</div>')+'</div><div class="field"><label>직책</label><select id="newPersonRole">'+roles.map(r=>'<option>'+r+'</option>').join("")+'</select></div><div class="field hidden" id="newCustomRoleWrap"><label>직위 입력</label><input class="input" id="newCustomRole" placeholder="직위를 입력하십시오."></div><div class="field"><label>성명</label><div class="inline"><input class="input" id="newPersonName" placeholder="성명 입력"><button class="btn primary" id="addPerson">등록</button></div></div></section>'+
+ '<section class="homecard"><h3>NEIS 급식 연동</h3><div class="field"><label>인증키</label><input class="input" id="apiKey" type="password" value="'+esc(state.school.apiKey)+'" placeholder="NEIS 인증키"></div><div class="field"><label>학교 기관코드</label><input class="input" id="institutionCode" value="'+esc(state.school.institutionCode)+'" placeholder="학교 기관코드"></div><button class="btn" id="saveSchool">저장</button></section>'+
  '</div><p class="footer-note">자료는 현재 사용 중인 브라우저의 로컬 저장소에 보관됩니다. 브라우저 데이터 삭제 또는 다른 기기 사용 시 자료가 자동으로 이동하지 않습니다.</p>';
 }
 function step1(){return stepHead(1,"방송일을 입력하여 주십시오.","방송 대본을 생성할 날짜를 선택합니다.")+'<section class="panel"><div class="field"><label>방송일</label><input class="input" type="date" id="broadcastDate" value="'+esc(state.date)+'"></div><div class="row"><button class="btn" id="todayBtn">오늘</button><button class="btn" id="tomorrowBtn">내일</button></div>'+actions(0,2)+'</section>';}
@@ -189,7 +205,13 @@ function bind(){
  if(by("newPersonRole"))by("newPersonRole").onchange=e=>{by("newCustomRoleWrap").classList.toggle("hidden",e.target.value!=="기타");};
  if(by("addPerson"))by("addPerson").onclick=()=>{const name=by("newPersonName").value.trim();if(!name){toast("성명을 입력하십시오.");return;}const selected=by("newPersonRole").value;const custom=by("newCustomRole")?by("newCustomRole").value.trim():"";if(selected==="기타"&&!custom){toast("직위를 입력하십시오.");return;}const role=selected==="기타"?custom:selected;if(!state.people.some(p=>p.name===name&&p.role===role))state.people.push({name,role});save();render();toast("진행자 명단에 등록했습니다.");};
  document.querySelectorAll("[data-delete-person]").forEach(b=>b.onclick=()=>{state.people.splice(Number(b.dataset.deletePerson),1);if(!state.people.some(p=>p.name===state.speaker))state.speaker="";save();render();});
- if(by("saveSchool"))by("saveSchool").onclick=()=>{state.school={apiKey:by("apiKey").value.trim(),officeCode:by("officeCode").value.trim(),schoolCode:by("schoolCode").value.trim()};save();toast("자동 연동 설정을 저장했습니다.");};
+ if(by("saveSchool"))by("saveSchool").onclick=()=>{state.school={apiKey:by("apiKey").value.trim(),institutionCode:by("institutionCode").value.trim()};save();toast("NEIS 연동 설정을 저장했습니다.");};
+ if(by("exportPeople"))by("exportPeople").onclick=exportPeopleJson;
+}
+function exportPeopleJson(){
+ const payload={app:"SMBS-Script",schemaVersion:1,exportedAt:new Date().toISOString(),people:(state.people||[]).map(p=>({role:p.role||"",name:p.name||""}))};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="SMBS-Script_본명상진행자명단.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("진행자 명단 JSON을 내보냈습니다.");
 }
 function importBirthday(e){
  const file=e.target.files[0];if(!file)return;
@@ -205,11 +227,28 @@ function downloadTemplate(){
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"명단");XLSX.writeFile(wb,"SMBS-Script_생일자명단_양식.xlsx");
 }
 async function fetchLunch(){
- const s=state.school;if(!s.apiKey||!s.officeCode||!s.schoolCode){toast("홈에서 NEIS 인증키와 학교 코드를 먼저 설정하십시오.");return;}
- const box=document.getElementById("lunchStatus");if(box)box.textContent="조회 중…";
- const ymd=state.date.replace(/-/g,"");
- const url="https://open.neis.go.kr/hub/mealServiceDietInfo?KEY="+encodeURIComponent(s.apiKey)+"&Type=json&pIndex=1&pSize=10&ATPT_OFCDC_SC_CODE="+encodeURIComponent(s.officeCode)+"&SD_SCHUL_CODE="+encodeURIComponent(s.schoolCode)+"&MLSV_YMD="+ymd;
- try{const res=await fetch(url);if(!res.ok)throw new Error("HTTP "+res.status);const data=await res.json();const rows=data.mealServiceDietInfo&&data.mealServiceDietInfo[1]&&data.mealServiceDietInfo[1].row;if(!rows||!rows.length)throw new Error("해당 날짜의 급식 정보가 없습니다.");state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\/?>/gi,"\n").replace(/\s*\([^)]*\)/g,"").trim()).join("\n");save();if(box)box.textContent="조회 완료. 자동 메뉴가 대본에 반영됩니다.";toast("점심메뉴를 조회했습니다.");}catch(err){if(box)box.textContent="조회 실패: "+err.message;toast("급식 자동 조회에 실패했습니다.");}
+ const s=state.school;if(!s.apiKey||!s.institutionCode){toast("홈에서 인증키와 학교 기관코드를 입력하십시오.");return;}
+ const box=document.getElementById("lunchStatus");if(box)box.textContent="학교 정보 확인 중…";
+ const params=new URLSearchParams({KEY:s.apiKey,Type:"json",pIndex:"1",pSize:"10",SD_SCHUL_CODE:s.institutionCode});
+ try{
+  const schoolRes=await fetch("https://open.neis.go.kr/hub/schoolInfo?"+params.toString());
+  if(!schoolRes.ok)throw new Error("학교 정보 조회 HTTP "+schoolRes.status);
+  const schoolData=await schoolRes.json();
+  const schoolRows=schoolData.schoolInfo&&schoolData.schoolInfo[1]&&schoolData.schoolInfo[1].row;
+  if(!schoolRows||!schoolRows.length)throw new Error("기관코드에 해당하는 학교를 찾지 못했습니다.");
+  const school=schoolRows.find(r=>String(r.SD_SCHUL_CODE)===String(s.institutionCode))||schoolRows[0];
+  const officeCode=school.ATPT_OFCDC_SC_CODE;
+  if(!officeCode)throw new Error("학교의 교육청 코드를 확인하지 못했습니다.");
+  if(box)box.textContent=(school.SCHUL_NM||"학교")+" 확인 완료 · 급식 조회 중…";
+  const ymd=state.date.replace(/-/g,"");
+  const mealParams=new URLSearchParams({KEY:s.apiKey,Type:"json",pIndex:"1",pSize:"10",ATPT_OFCDC_SC_CODE:officeCode,SD_SCHUL_CODE:String(s.institutionCode),MLSV_YMD:ymd});
+  const res=await fetch("https://open.neis.go.kr/hub/mealServiceDietInfo?"+mealParams.toString());
+  if(!res.ok)throw new Error("급식 조회 HTTP "+res.status);
+  const data=await res.json();const rows=data.mealServiceDietInfo&&data.mealServiceDietInfo[1]&&data.mealServiceDietInfo[1].row;
+  if(!rows||!rows.length)throw new Error("해당 날짜의 급식 정보가 없습니다.");
+  state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\\s*\\/?>/gi,"\\n").replace(/\\s*\\([^)]*\\)/g,"").trim()).join("\\n");save();
+  if(box)box.textContent=(school.SCHUL_NM||"학교")+" · 급식 조회 완료";toast("점심메뉴를 조회했습니다.");
+ }catch(err){if(box)box.textContent="조회 실패: "+err.message;toast("급식 자동 조회에 실패했습니다.");}
 }
 function xml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
 function makeSection(text){
