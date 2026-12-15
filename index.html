@@ -65,6 +65,8 @@ const fresh=()=>({date:todayISO(),opening:"",classPeriod:"",classTypes:[],musicM
 let state=load();
 state.school=Object.assign({apiKey:"",institutionCode:""},state.school||{});
 if(!state.school.institutionCode&&state.school.schoolCode)state.school.institutionCode=state.school.schoolCode;
+ if(!Array.isArray(state.noticeOrder))state.noticeOrder=fresh().noticeOrder.slice();
+ if(!state.noticeOrder.includes("예비신자 교리"))state.noticeOrder.splice(Math.max(0,state.noticeOrder.indexOf("기타 공지사항 1")),0,"예비신자 교리");
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return Object.assign(fresh(),x||{});}catch(e){return fresh();}}
 function save(){state.savedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -89,7 +91,7 @@ function step1(){return stepHead(1,"방송일을 입력하여 주십시오.","�
 function step2(){return stepHead(2,"오프닝 멘트를 입력하여 주십시오.","방송 시작 시 아나운서가 낭독할 내용을 작성합니다.")+'<section class="panel"><div class="field"><label>TV 시청</label><div class="choice"><label><input type="checkbox" id="tvViewing" '+(state.tvViewing?"checked":"")+'> 영상 시청 있음</label></div></div><div class="field"><label>추가 오프닝 멘트</label><textarea id="opening" placeholder="필요한 오프닝 멘트를 입력하십시오.">'+esc(state.opening)+'</textarea></div>'+actions(1,3)+'</section>';}
 function moveOrder(i,dir){const j=i+dir;if(j<0||j>=state.noticeOrder.length)return;const a=state.noticeOrder.slice();[a[i],a[j]]=[a[j],a[i]];state.noticeOrder=a;save();render();}
 function step3(){
- const desc={"창체":"교시 및 창체 활동 유형","음악사랑반":"자동 또는 수동 안내","미사":"학년·반 초대미사","쉼터":"자동 운영 또는 미운영","점심메뉴":"자동 조회 또는 수동 입력"};
+ const desc={"창체":"교시 및 창체 활동 유형","음악사랑반":"자동 또는 수동 안내","미사":"학년·반 초대미사","쉼터":"자동 운영 또는 미운영","점심메뉴":"자동 조회 또는 수동 입력","예비신자 교리":"선택 시 안내 송출"};
  const list=state.noticeOrder.map((name,i)=>'<div class="notice-item"><div class="grip">'+(i+1)+'</div><div><strong>'+esc(name)+'</strong><small>'+(desc[name]||"직접 입력하는 공지사항")+'</small></div><div class="move"><button class="iconbtn" data-up="'+i+'" '+(i===0?"disabled":"")+'>↑</button><button class="iconbtn" data-down="'+i+'" '+(i===state.noticeOrder.length-1?"disabled":"")+'>↓</button></div></div>').join("");
  return stepHead(3,"공지사항을 설정하여 주십시오.","공지 항목을 구성하고 위·아래 버튼으로 실제 방송 송출 순서를 조정합니다.")+
  '<section class="panel"><h2>공지 송출 순서</h2><div class="notice-list">'+list+'</div><div class="field"><button class="btn" id="addNotice">＋ 기타 공지사항 추가</button></div><div class="hint">각 항목의 위·아래 버튼을 눌러 송출 순서를 변경할 수 있습니다.</div></section>'+
@@ -147,27 +149,34 @@ function prayerAnnouncement(){
  const mary="은총이 가득하신 마리아님, 기뻐하소서! 주님께서 함께 계시니 여인 중에 복되시며 태중의 아들 예수님 또한 복되시나이다. 천주의 성모 마리아님, 이제와 저희 죽을 때에 저희 죄인을 위하여 빌어 주소서. 아멘.";
  return first+"\n"+father+(may?" "+mary:"")+" 성부와 성자와 성령의 이름으로, 아멘.\n모두 자리에 앉습니다.";
 }
+
 function noticesAnnouncement(){
- const out=["공지 사항 시간입니다. 바른 자세로, 귀 기울여 들어주세요."];
+ const parts={};
+ const classLines=[];
  if(state.classPeriod&&state.classTypes.length){
-  out.push("(창체)","오늘 "+state.classPeriod+"교시 창체 시간은 "+state.classTypes.join(", ")+"입니다.");
-  if(state.classTypes.includes("동아리활동"))out.push("각 동아리 활동실에서 진행되오니 "+state.classPeriod+"교시 창체시간에는 동아리 활동실로 이동하시길 바랍니다.");
-  else out.push(state.classPeriod+"교시에 각 교실에서 담임 선생님의 안내를 받으시길 바랍니다.");
+  classLines.push("오늘 "+state.classPeriod+"교시 창체 시간은 "+state.classTypes.join(", ")+"입니다.");
+  if(state.classTypes.includes("동아리활동"))classLines.push("각 동아리 활동실에서 진행되오니 "+state.classPeriod+"교시 창체시간에는 동아리 활동실로 이동하시길 바랍니다.");
+  else classLines.push(state.classPeriod+"교시에 각 교실에서 담임 선생님의 안내를 받으시길 바랍니다.");
  }
- if(state.musicMode==="manual"){if(state.musicManual.trim())out.push("(음악사랑반)",state.musicManual.trim());}
- else {
+ if(classLines.length)parts["창체"]="(창체)\n"+classLines.join("\n");
+ if(state.musicMode==="manual"){
+  if(state.musicManual.trim())parts["음악사랑반"]="(음악사랑반)\n"+state.musicManual.trim();
+ }else{
   const day=new Date(state.date+"T00:00:00").getDay(),music={2:"클라리넷과 색소폰",3:"밴드부",4:"전체 합주",5:"플륫, 트럼펫, 트롬본"}[day];
-  if(music)out.push("(음악사랑반)","음악사랑반 단원들에게 알립니다.",music==="전체 합주"?"오늘은 음악사랑반 전체 합주가 있는 날입니다. 음악사랑반 모든 단원들은 방과후 음악실로 모여주시길 바랍니다.":"오늘은 "+music+" 레슨이 있는 날입니다. 해당 단원들은 방과후 음악실로 모여주시길 바랍니다.");
+  if(music)parts["음악사랑반"]="(음악사랑반)\n음악사랑반 단원들에게 알립니다.\n"+(music==="전체 합주"?"오늘은 음악사랑반 전체 합주가 있는 날입니다. 음악사랑반 모든 단원들은 방과후 음악실로 모여주시길 바랍니다.":"오늘은 "+music+" 레슨이 있는 날입니다. 해당 단원들은 방과후 음악실로 모여주시길 바랍니다.");
  }
- if(state.massGrade&&state.massClass)out.push("(미사)","성무복지부에서 알립니다.","오늘 4교시에는 미사가 있습니다. "+state.massGrade+"학년 "+state.massClass+"반 초대미사로 진행되오니 예비자들과 "+state.massGrade+"학년 "+state.massClass+"반 살레시안들은 모두 참석하시기 바랍니다. 1,2,3학년 살레시안 중 미사 참석을 희망하는 살레시안들은 담임선생님께 말씀드리고 4교시에 마리아채플로 오시면 되겠습니다.");
- let shelter=state.shelterGrade;try{const sync=JSON.parse(localStorage.getItem("smbs-shelter-sync")||"{}");if(sync[state.date])shelter=sync[state.date];}catch(e){}
- if(state.shelterMode!=="off")out.push("(쉼터)","오늘의 쉼터 이용 학년은 "+shelter+"학년입니다.","모든 살레시안이 함께 사용하는 공간이오니, 질서를 지키면서 깨끗하게 사용해 주시기 바랍니다.");
+ if(state.massGrade&&state.massClass)parts["미사"]="(미사)\n성무복지부에서 알립니다.\n오늘 4교시에는 미사가 있습니다. "+state.massGrade+"학년 "+state.massClass+"반 초대미사로 진행되오니 예비자들과 "+state.massGrade+"학년 "+state.massClass+"반 살레시안들은 모두 참석하시기 바랍니다. 1,2,3학년 살레시안 중 미사 참석을 희망하는 살레시안들은 담임선생님께 말씀드리고 4교시에 마리아채플로 오시면 되겠습니다.";
+ let shelter=state.shelterGrade;
+ try{const sync=JSON.parse(localStorage.getItem("smbs-shelter-sync")||"{}");if(sync[state.date])shelter=sync[state.date];}catch(e){}
+ if(state.shelterMode!=="off")parts["쉼터"]="(쉼터)\n오늘의 쉼터 이용 학년은 "+shelter+"학년입니다.\n모든 살레시안이 함께 사용하는 공간이오니, 질서를 지키면서 깨끗하게 사용해 주시기 바랍니다.";
  const lunch=state.lunchMode==="manual"?state.lunchManual:state.lunchResult;
- if(lunch)out.push("(점심)","오늘의 점심 메뉴는 "+lunch+"입니다.","점심 먹기 전 반드시 손을 씻고, 식사할 때 대화는 자제해주시길 바랍니다.","오늘은 잔반없는 날입니다. 먹을 수 있는 만큼 받고, 맛있는 점심을 남기지 않도록하여 골고루 맛있게 드시길 바랍니다.");
- if(state.catechism)out.push("(예비신자교리)","성무복지부에서 알립니다.","오늘은 예비신자 교리가 있는 날입니다. 예비신자 학생들은 하이패스권을 사용하여 식사를 하고, 12시 40분까지 재량활동실로 모여주시기 바랍니다.");
- (state.notices||[]).forEach((v,i)=>{if(String(v||"").trim())out.push("(기타 공지사항 "+(i+1)+")",String(v).trim());});
- return out.join("\n");
+ if(lunch)parts["점심메뉴"]="(점심)\n오늘의 점심 메뉴는 "+lunch+"입니다.\n점심 먹기 전 반드시 손을 씻고, 식사할 때 대화는 자제해주시길 바랍니다.\n오늘은 잔반없는 날입니다. 먹을 수 있는 만큼 받고, 맛있는 점심을 남기지 않도록하여 골고루 맛있게 드시길 바랍니다.";
+ if(state.catechism)parts["예비신자 교리"]="(예비신자교리)\n성무복지부에서 알립니다.\n오늘은 예비신자 교리가 있는 날입니다. 예비신자 학생들은 하이패스권을 사용하여 식사를 하고, 12시 40분까지 재량활동실로 모여주시기 바랍니다.";
+ (state.notices||[]).forEach((v,i)=>{if(String(v||"").trim())parts["기타 공지사항 "+(i+1)]="(기타 공지사항 "+(i+1)+")\n"+String(v).trim();});
+ const ordered=(state.noticeOrder||[]).map(k=>parts[k]).filter(Boolean);
+ return ["공지 사항 시간입니다. 바른 자세로, 귀 기울여 들어주세요.",...ordered].join("\n");
 }
+
 function scriptSections(){
  const opening=["아침 명상의 시간이 곧 시작됩니다. 책상 위에 있는 물건이나 책은 서랍이나 가방에 넣어주시기 바랍니다."];
  if(state.tvViewing)opening.push("오늘은 영상 시청이 있사오니 각 반의 TV를 켜 주시기 바랍니다.");
@@ -293,7 +302,7 @@ async function fetchLunch(){
   if(!res.ok)throw new Error("급식 조회 HTTP "+res.status);
   const data=await res.json();const rows=data.mealServiceDietInfo&&data.mealServiceDietInfo[1]&&data.mealServiceDietInfo[1].row;
   if(!rows||!rows.length)throw new Error("해당 날짜의 급식 정보가 없습니다.");
-  state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\\s*\\/?>/gi,"\\n").replace(/\\s*\\([^)]*\\)/g,"").trim()).join("\\n");save();
+  state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\s*\/?>/gi,"\n").replace(/\s*\([^)]*\)/g,"").trim()).join("\\n");save();
   if(box)box.textContent=(school.SCHUL_NM||"학교")+" · 급식 조회 완료";toast("점심메뉴를 조회했습니다.");
  }catch(err){if(box)box.textContent="조회 실패: "+err.message;toast("급식 자동 조회에 실패했습니다.");}
 }
@@ -321,7 +330,12 @@ function makeSection(){
   const tr=doc.createElementNS(hp,"hp:tr"),tc=doc.createElementNS(hp,"hp:tc");Object.entries({name:"",header:"0",hasMargin:"0",protect:"0",editable:"0",dirty:"0",borderFillIDRef:"3"}).forEach(([k,v])=>tc.setAttribute(k,v));
   const sub=doc.createElementNS(hp,"hp:subList");Object.entries({id:"",textDirection:"HORIZONTAL",lineWrap:"BREAK",vertAlign:"CENTER",linkListIDRef:"0",linkListNextIDRef:"0",textWidth:"0",textHeight:"0",hasTextRef:"0",hasNumRef:"0"}).forEach(([k,v])=>sub.setAttribute(k,v));
   sub.appendChild(para("",22,10));String(body||"").split("\n").forEach(line=>sub.appendChild(para(line,22,9)));
-  tc.appendChild(sub);tr.appendChild(tc);tbl.appendChild(tr);outer.firstChild.appendChild(tbl);return outer;
+  tc.appendChild(sub);
+  const addr=doc.createElementNS(hp,"hp:cellAddr");addr.setAttribute("colAddr","0");addr.setAttribute("rowAddr","0");tc.appendChild(addr);
+  const span=doc.createElementNS(hp,"hp:cellSpan");span.setAttribute("colSpan","1");span.setAttribute("rowSpan","1");tc.appendChild(span);
+  const cellSize=doc.createElementNS(hp,"hp:cellSz");cellSize.setAttribute("width","54712");cellSize.setAttribute("height","8000");tc.appendChild(cellSize);
+  const cellMargin=doc.createElementNS(hp,"hp:cellMargin");Object.entries({left:"510",right:"510",top:"141",bottom:"141"}).forEach(([k,v])=>cellMargin.setAttribute(k,v));tc.appendChild(cellMargin);
+  tr.appendChild(tc);tbl.appendChild(tr);outer.firstChild.appendChild(tbl);outer.firstChild.appendChild(doc.createElementNS(hp,"hp:t"));return outer;
  }
  root.appendChild(para(dateKorean(state.date)+" 아침 명상의 시간",20,11));
  scriptSections().forEach((x,i)=>{root.appendChild(para(x.heading,21,8));root.appendChild(table(x.body,i));});
@@ -345,12 +359,12 @@ async function generateHwpx(saveAs){
  zip.file("mimetype","application/hwp+zip",{compression:"STORE"});
  zip.file("version.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" major="5" minor="1" micro="0" buildNumber="0" os="Windows" xmlVersion="1.2" application="Hancom Office Hangul" appVersion="11.0.0.0"/>');
  zip.file("META-INF/container.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>');
- zip.file("Contents/content.hpf",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" unique-identifier="uid"><opf:metadata><dc:title>'+xml(name.replace(".hwpx",""))+'</dc:title><dc:language>ko</dc:language></opf:metadata><opf:manifest><opf:item id="header" href="header.xml" media-type="application/xml"/><opf:item id="section0" href="section0.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="section0"/></opf:spine></opf:package>');
+ zip.file("Contents/content.hpf",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" unique-identifier="uid"><opf:metadata><dc:title>'+xml(name.replace(".hwpx",""))+'</dc:title><dc:language>ko</dc:language></opf:metadata><opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/><opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/><opf:item id="settings" href="settings.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>');
  zip.file("Contents/header.xml",makeHeader());
  zip.file("Contents/section0.xml",makeSection());
  zip.file("settings.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ha:HWPApplicationSetting xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app"><ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/></ha:HWPApplicationSetting>');
  zip.file("Preview/PrvText.txt",textBody);
- zip.file("META-INF/manifest.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/hwp+zip"/><manifest:file-entry manifest:full-path="Contents/content.hpf" manifest:media-type="application/xml"/><manifest:file-entry manifest:full-path="Contents/header.xml" manifest:media-type="application/xml"/><manifest:file-entry manifest:full-path="Contents/section0.xml" manifest:media-type="application/xml"/></manifest:manifest>');
+ zip.file("META-INF/manifest.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><odf:manifest xmlns:odf="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>');
  const blob=await zip.generateAsync({type:"blob",mimeType:"application/hwp+zip",compression:"DEFLATE",compressionOptions:{level:6}});
  if(saveAs&&window.showSaveFilePicker){
   try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:"한글 문서",accept:{"application/hwp+zip":[".hwpx"]}}]});const w=await handle.createWritable();await w.write(blob);await w.close();toast("지정한 위치에 저장했습니다.");return;}catch(e){if(e.name==="AbortError")return;toast("저장 위치 선택에 실패하여 일반 다운로드로 전환합니다.");}
