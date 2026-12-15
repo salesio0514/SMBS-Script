@@ -369,13 +369,13 @@ function makeSection(){
  function makeTable(body,index){
   const outer=para("",0,7,1100),run=outer.firstChild,ctrl=el("ctrl",{},run),tbl=el("tbl",{id:1273284207+index,zOrder:index,numberingType:"TABLE",textWrap:"TOP_AND_BOTTOM",textFlow:"BOTH_SIDES",lock:"0",dropcapstyle:"None",pageBreak:"CELL",repeatHeader:"1",rowCnt:"1",colCnt:"1",cellSpacing:"0",borderFillIDRef:"3",noAdjust:"0"},ctrl);
   const lines=String(body||"").split("\n"),visual=lines.reduce((n,x)=>n+Math.max(1,Math.ceil(Array.from(x).length/60)),0),height=Math.max(3546,visual*1172+1800);
-  el("sz",{width:"54712",widthRelTo:"ABSOLUTE",height,heightRelTo:"ABSOLUTE",protect:"0"},tbl);
+  el("sz",{width:"56694",widthRelTo:"ABSOLUTE",height,heightRelTo:"ABSOLUTE",protect:"0"},tbl);
   el("pos",{treatAsChar:"1",affectLSpacing:"0",flowWithText:"1",allowOverlap:"0",holdAnchorAndSO:"0",vertRelTo:"PARA",horzRelTo:"COLUMN",vertAlign:"TOP",horzAlign:"LEFT",vertOffset:"0",horzOffset:"0"},tbl);
   el("outMargin",{left:"0",right:"0",top:"0",bottom:"0"},tbl);el("inMargin",{left:"200",right:"200",top:"80",bottom:"80"},tbl);
   const tr=el("tr",{},tbl),tc=el("tc",{name:"",header:"0",hasMargin:"0",protect:"0",editable:"0",dirty:"0",borderFillIDRef:"3"},tr);
   const sub=el("subList",{id:"",textDirection:"HORIZONTAL",lineWrap:"BREAK",vertAlign:"CENTER",linkListIDRef:"0",linkListNextIDRef:"0",textWidth:"0",textHeight:"0",hasTextRef:"0",hasNumRef:"0"},tc);
   lines.forEach(line=>sub.appendChild(para(line,22,9,900)));
-  el("cellAddr",{colAddr:"0",rowAddr:"0"},tc);el("cellSpan",{colSpan:"1",rowSpan:"1"},tc);el("cellSz",{width:"54712",height},tc);el("cellMargin",{left:"200",right:"200",top:"80",bottom:"80"},tc);
+  el("cellAddr",{colAddr:"0",rowAddr:"0"},tc);el("cellSpan",{colSpan:"1",rowSpan:"1"},tc);el("cellSz",{width:"56694",height},tc);el("cellMargin",{left:"200",right:"200",top:"80",bottom:"80"},tc);
   return outer;
  }
  const title=para("",20,11,1400),firstRun=title.firstChild;addSectionProperties(firstRun);
@@ -400,7 +400,7 @@ async function generateDocx(saveAs){
  const run=(t,n,b)=>'<w:r><w:rPr><w:rFonts w:ascii="굴림" w:hAnsi="굴림" w:eastAsia="굴림" w:cs="굴림"/><w:sz w:val="'+n+'"/>'+(b?'<w:b/>':'')+'</w:rPr><w:t xml:space="preserve">'+ex(t)+'</w:t></w:r>';
  const p=(t,n,align,b,after)=>'<w:p><w:pPr><w:jc w:val="'+align+'"/><w:spacing w:after="'+after+'"/></w:pPr>'+run(t,n,b)+'</w:p>';
  const borders='<w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
- const table=t=>'<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar>'+borders+'</w:tblPr><w:tblGrid><w:gridCol w:w="9000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9000" w:type="dxa"/></w:tcPr>'+String(t||"").split("\n").map(x=>p(x,18,"both",false,0)).join("")+'</w:tc></w:tr></w:tbl>';
+ const table=t=>'<w:tbl><w:tblPr><w:tblW w:w="11340" w:type="dxa"/><w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar>'+borders+'</w:tblPr><w:tblGrid><w:gridCol w:w="11340"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="11340" w:type="dxa"/></w:tcPr>'+String(t||"").split("\n").map(x=>p(x,18,"both",false,0)).join("")+'</w:tc></w:tr></w:tbl>';
  let content=p(dateKorean(state.date)+" 아침 명상의 시간",28,"center",true,300);
  scriptSections().forEach(x=>{content+=p(x.heading,22,"both",true,70)+table(x.body);});
  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+content+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="283" w:right="283" w:bottom="283" w:left="283" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
