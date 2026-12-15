@@ -374,7 +374,7 @@ function makeSection(){
   el("outMargin",{left:"0",right:"0",top:"0",bottom:"0"},tbl);el("inMargin",{left:"200",right:"200",top:"80",bottom:"80"},tbl);
   const tr=el("tr",{},tbl),tc=el("tc",{name:"",header:"0",hasMargin:"0",protect:"0",editable:"0",dirty:"0",borderFillIDRef:"3"},tr);
   const sub=el("subList",{id:"",textDirection:"HORIZONTAL",lineWrap:"BREAK",vertAlign:"CENTER",linkListIDRef:"0",linkListNextIDRef:"0",textWidth:"0",textHeight:"0",hasTextRef:"0",hasNumRef:"0"},tc);
-  sub.appendChild(para("",22,10,400));lines.forEach(line=>sub.appendChild(para(line,22,9,900)));sub.appendChild(para("",22,10,400));
+  lines.forEach(line=>sub.appendChild(para(line,22,9,900)));
   el("cellAddr",{colAddr:"0",rowAddr:"0"},tc);el("cellSpan",{colSpan:"1",rowSpan:"1"},tc);el("cellSz",{width:"54712",height},tc);el("cellMargin",{left:"200",right:"200",top:"80",bottom:"80"},tc);
   return outer;
  }
@@ -400,9 +400,9 @@ async function generateDocx(saveAs){
  const run=(t,n,b)=>'<w:r><w:rPr><w:rFonts w:ascii="굴림" w:hAnsi="굴림" w:eastAsia="굴림" w:cs="굴림"/><w:sz w:val="'+n+'"/>'+(b?'<w:b/>':'')+'</w:rPr><w:t xml:space="preserve">'+ex(t)+'</w:t></w:r>';
  const p=(t,n,align,b,after)=>'<w:p><w:pPr><w:jc w:val="'+align+'"/><w:spacing w:after="'+after+'"/></w:pPr>'+run(t,n,b)+'</w:p>';
  const borders='<w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
- const table=t=>'<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar>'+borders+'</w:tblPr><w:tblGrid><w:gridCol w:w="9000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9000" w:type="dxa"/></w:tcPr>'+String(t||"").split("\n").map(x=>p(x,18,"both",false,35)).join("")+'<w:p/></w:tc></w:tr></w:tbl>';
+ const table=t=>'<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar>'+borders+'</w:tblPr><w:tblGrid><w:gridCol w:w="9000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9000" w:type="dxa"/></w:tcPr>'+String(t||"").split("\n").map(x=>p(x,18,"both",false,0)).join("")+'</w:tc></w:tr></w:tbl>';
  let content=p(dateKorean(state.date)+" 아침 명상의 시간",28,"center",true,300);
- scriptSections().forEach(x=>{content+=p(x.heading,22,"both",true,70)+table(x.body)+p("",18,"both",false,80);});
+ scriptSections().forEach(x=>{content+=p(x.heading,22,"both",true,70)+table(x.body);});
  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+content+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="283" w:right="283" w:bottom="283" w:left="283" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="굴림" w:hAnsi="굴림" w:eastAsia="굴림" w:cs="굴림"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
  zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
