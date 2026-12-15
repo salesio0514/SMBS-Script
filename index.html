@@ -82,7 +82,7 @@ function home(){
  return head("WORKSPACE","방송 대본 작성","방송일별 대본을 작성하고, 사전 등록한 자료를 불러와 HWPX 문서로 생성합니다.")+
  '<div class="homegrid">'+
  '<section class="homecard"><div class="eyebrow">NEW SCRIPT</div><h3>새 방송 대본 작성</h3><p>방송일, 오프닝, 공지사항, 생일자, 본명상 진행자를 순서대로 입력합니다.</p><button class="btn primary" data-go="1">대본 작성 시작</button></section>'+
- '<section class="homecard"><div class="eyebrow">DATA MANAGEMENT</div><h3>생일자·축일 명단</h3><p>엑셀 파일을 미리 등록합니다. 4단계에서는 방송일 기준으로 해당자를 조회해 미리보기만 제공합니다.</p><div class="filedrop"><input type="file" id="birthdayFile" accept=".xlsx,.xls,.csv"></div><div class="hint">권장 열: 날짜, 유형, 학년, 반, 성명, 부서, 세례명, 구분</div><div class="inline" style="margin-top:10px"><button class="btn" id="templateBtn">엑셀 양식 받기</button><span class="badge">'+(state.birthdayRows.length)+'건 등록</span></div></section>'+
+ '<section class="homecard"><div class="eyebrow">DATA MANAGEMENT</div><h3>생일자·축일 명단</h3><p>엑셀 파일을 미리 등록합니다. 4단계에서는 방송일 기준으로 해당자를 조회해 미리보기만 제공합니다.</p><div class="filedrop"><input type="file" id="birthdayFile" accept=".xlsx,.xls,.csv"></div><div class="hint">양식 열: 날짜(월·일), 유형, 학년, 반, 성명, 과목, 세례명, 구분</div><div class="inline" style="margin-top:10px"><button class="btn" id="templateBtn">엑셀 양식 받기</button><span class="badge">'+(state.birthdayRows.length)+'건 등록</span></div></section>'+
  '<section class="homecard"><h3>본명상 진행자 명단</h3><p>직책과 성명을 등록합니다.</p><div class="inline" style="justify-content:space-between;margin:8px 0 12px"><span class="small">'+people.length+'명 등록</span><div class="inline"><button class="btn" id="exportPeople">JSON 내보내기</button><label class="btn" for="importPeopleFile">JSON 가져오기</label><input class="hidden" type="file" id="importPeopleFile" accept=".json,application/json"></div></div><div id="peopleList">'+(people.length?people.map((p,i)=>'<div class="fileline"><span><b>'+esc(p.name)+'</b> <span class="badge">'+esc(p.role||"기타")+'</span></span><button class="iconbtn" data-delete-person="'+i+'">×</button></div>').join(""):'<div class="empty">등록된 진행자가 없습니다.</div>')+'</div><div class="field"><label>직책</label><select id="newPersonRole">'+roles.map(r=>'<option>'+r+'</option>').join("")+'</select></div><div class="field hidden" id="newCustomRoleWrap"><label>직위 입력</label><input class="input" id="newCustomRole" placeholder="직위를 입력하십시오."></div><div class="field"><label>성명</label><div class="inline"><input class="input" id="newPersonName" placeholder="성명 입력"><button class="btn primary" id="addPerson">등록</button></div></div></section>'+
  '<section class="homecard"><h3>NEIS 급식 연동</h3><div class="field"><label>인증키</label><input class="input" id="apiKey" type="password" value="'+esc(state.school.apiKey)+'" placeholder="NEIS 인증키"></div><div class="field"><label>학교 기관코드</label><input class="input" id="institutionCode" value="'+esc(state.school.institutionCode)+'" placeholder="학교 기관코드"></div><button class="btn" id="saveSchool">저장</button></section>'+
  '</div><p class="footer-note">자료는 현재 사용 중인 브라우저의 로컬 저장소에 보관됩니다. 브라우저 데이터 삭제 또는 다른 기기 사용 시 자료가 자동으로 이동하지 않습니다.</p>';
@@ -114,11 +114,11 @@ function birthdaysForDate(){
 }
 function step4(){
  const rows=birthdaysForDate();
- const students=rows.filter(r=>String(r.유형||r.type||"학생").includes("학생") && !String(r.구분||r.event||"").includes("축일"));
- const teachers=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")||String(r.구분||r.event||"").includes("축일"));
+ const students=rows.filter(r=>String(r.유형||r.type||"").includes("학생") && String(r.구분||r.event||"생일").includes("생일"));
+ const teachers=rows.filter(r=>String(r.유형||r.type||"").includes("교직원") && String(r.구분||r.event||"").includes("축일"));
  let lines=[];
  students.forEach(r=>lines.push((r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")));
- teachers.forEach(r=>lines.push((r.부서||r.소속||"")+" "+(r.성명||r.이름||"")+" 선생님"+(String(r.구분||r.event||"").includes("축일")&&r.세례명?" (세례명: "+r.세례명+")":"")));
+ teachers.forEach(r=>lines.push((r.과목||"")+" 과목 담당 "+(r.성명||r.이름||"")+(r.세례명?" (세례명: "+r.세례명+")":"")+" 선생님"));
  const empty=rows.length===0;
  const preview=empty?"오늘 생일을 맞은 살레시안은 없습니다.":"오늘 생일(교직원은 축일 포함)자는 다음과 같습니다.\n"+lines.join("\n");
  return stepHead(4,"생일자 및 축일 안내를 확인하여 주십시오.","홈에서 미리 등록한 엑셀 파일을 방송일 기준으로 조회합니다. 이 단계에서는 등록·수정할 수 없습니다.")+
@@ -135,11 +135,11 @@ function step5(){
 function weekdayName(date){return ["일","월","화","수","목","금","토"][new Date(date+"T00:00:00").getDay()];}
 function dateKorean(date){const p=date.split("-");return p[0]+"년 "+p[1]+"월 "+p[2]+"일("+weekdayName(date)+"요일)";}
 function birthdayAnnouncement(){
- const rows=birthdaysForDate(),students=rows.filter(r=>String(r.유형||r.type||"학생").includes("학생")&&!String(r.구분||r.event||"").includes("축일")),staff=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")||String(r.구분||r.event||"").includes("축일"));
+ const rows=birthdaysForDate(),students=rows.filter(r=>String(r.유형||r.type||"").includes("학생")&&String(r.구분||r.event||"생일").includes("생일")),staff=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")&&String(r.구분||r.event||"").includes("축일"));
  if(!students.length&&!staff.length)return "오늘 생일을 맞은 살레시안은 없습니다.";
  const mm=state.date.slice(5,7),dd=state.date.slice(8,10),day=weekdayName(state.date)+"요일",out=[];
  students.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+" 오늘은 "+(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")+" 살레시안의 생일입니다."));
- staff.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+"은 우리 학교에서 "+(r.부서||r.소속||"")+"를 담당하시는 "+(r.성명||r.이름||"")+" "+(r.세례명||"")+" 선생님의 축일입니다."));
+ staff.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+"은 우리 학교에서 "+(r.과목||"")+" 과목을 담당하시는 "+(r.성명||r.이름||"")+(r.세례명?" "+r.세례명:"")+" 선생님의 축일입니다."));
  out.push("하느님의 은총이 함께하는 따뜻한 하루 보내시길 바랍니다.");return out.join("\n");
 }
 function prayerAnnouncement(){
@@ -270,17 +270,48 @@ function importPeopleJson(e){
 }
 
 function importBirthday(e){
- const file=e.target.files[0];if(!file)return;
+ const file=e.target.files&&e.target.files[0];if(!file)return;
  if(!window.XLSX){toast("엑셀 처리 라이브러리를 불러오지 못했습니다.");return;}
  const reader=new FileReader();
- reader.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:"array",cellDates:true});const rows=[];wb.SheetNames.forEach(sn=>{XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:""}).forEach(row=>{const x={};Object.keys(row).forEach(k=>x[String(k).trim()]=row[k] instanceof Date?formatDateCell(row[k]):row[k]);if(Object.values(x).some(v=>String(v).trim()))rows.push(x);});});state.birthdayRows=rows;save();render();toast(rows.length+"건의 명단을 등록했습니다.");}catch(err){toast("엑셀 파일을 읽지 못했습니다. 양식을 확인하십시오.");}};
+ reader.onload=ev=>{try{
+  const wb=XLSX.read(ev.target.result,{type:"array",cellDates:true}),rows=[],errors=[];
+  wb.SheetNames.forEach(sn=>{
+   const matrix=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:false});
+   matrix.slice(2).forEach((cells,index)=>{
+    if(!cells||!cells.some(v=>String(v==null?"":v).trim()))return;
+    const month=String(cells[0]||"").trim(),day=String(cells[1]||"").trim();
+    const type=String(cells[2]||"").trim(),grade=String(cells[3]||"").trim(),room=String(cells[4]||"").trim();
+    const name=String(cells[5]||"").trim(),subject=String(cells[6]||"").trim(),baptism=String(cells[7]||"").trim(),event=String(cells[8]||"").trim();
+    const rowNo=index+3;
+    if(!month||!day||!name||!type||!event){errors.push(sn+" "+rowNo+"행: 날짜·유형·성명·구분을 확인하십시오.");return;}
+    const mm=Number(month),dd=Number(day);
+    if(!Number.isInteger(mm)||mm<1||mm>12||!Number.isInteger(dd)||dd<1||dd>31){errors.push(sn+" "+rowNo+"행: 월 또는 일의 값이 올바르지 않습니다.");return;}
+    if(!["학생","교직원"].includes(type)){errors.push(sn+" "+rowNo+"행: 유형은 학생 또는 교직원이어야 합니다.");return;}
+    if(!["생일","축일"].includes(event)){errors.push(sn+" "+rowNo+"행: 구분은 생일 또는 축일이어야 합니다.");return;}
+    if(type==="학생"&&(!grade||!room)){errors.push(sn+" "+rowNo+"행: 학생은 학년과 반을 입력하십시오.");return;}
+    if(type==="교직원"&&event==="축일"&&!baptism){errors.push(sn+" "+rowNo+"행: 교직원 축일은 세례명을 입력하십시오.");return;}
+    rows.push({날짜:String(mm).padStart(2,"0")+"-"+String(dd).padStart(2,"0"),유형:type,학년:grade,반:room,성명:name,과목:subject,세례명:baptism,구분:event});
+   });
+  });
+  if(errors.length)throw new Error(errors.slice(0,3).join(" / ")+(errors.length>3?" 외 "+(errors.length-3)+"건":""));
+  if(!rows.length)throw new Error("등록할 자료가 없습니다. 3행부터 명단을 입력하십시오.");
+  state.birthdayRows=rows;save();render();toast(rows.length+"건의 명단을 등록했습니다.");
+ }catch(err){toast("엑셀 파일을 읽지 못했습니다: "+err.message);}
+ e.target.value="";
+ };
  reader.readAsArrayBuffer(file);
 }
-function formatDateCell(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function downloadTemplate(){
  if(!window.XLSX){toast("엑셀 라이브러리를 불러오지 못했습니다.");return;}
- const rows=[{날짜:"2026-12-15",유형:"학생",학년:1,반:2,성명:"홍길동",부서:"",세례명:"",구분:"생일"},{날짜:"2026-12-15",유형:"교직원",학년:"",반:"",성명:"김선생",부서:"교무부",세례명:"요한",구분:"축일"}];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"명단");XLSX.writeFile(wb,"SMBS-Script_생일자명단_양식.xlsx");
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([
+  ["날짜","","유형(학생,교직원)","학년","반","성명","과목","세례명","구분(생일,축일)"],
+  ["월","일","","","","","","",""]
+ ]);
+ ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:1}},...[2,3,4,5,6,7,8].map(c=>({s:{r:0,c},e:{r:1,c}}))];
+ ws["!cols"]=[{wch:10},{wch:10},{wch:22},{wch:9},{wch:9},{wch:16},{wch:16},{wch:14},{wch:22}];
+ ws["!rows"]=[{hpt:24},{hpt:22}];
+ XLSX.utils.book_append_sheet(wb,ws,"명단");
+ XLSX.writeFile(wb,"SMBS-Script_생일·축일양식.xlsx");
 }
 async function fetchLunch(){
  const s=state.school;if(!s.apiKey||!s.institutionCode){toast("홈에서 인증키와 학교 기관코드를 입력하십시오.");return;}
