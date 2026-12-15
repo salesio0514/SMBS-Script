@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1677c8">
+<title>SMBS-Script</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root{--blue:#2189df;--blue2:#eaf5ff;--ink:#182433;--muted:#738194;--line:#e5ebf1;--bg:#f4f7fb;--white:#fff;--shadow:0 12px 36px rgba(27,57,88,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:10}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.4px}.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#4bb2ff,#1476c9);display:grid;place-items:center;color:#fff;font-size:18px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:2px}.top-actions{display:flex;gap:8px}.layout{max-width:1180px;margin:32px auto;padding:0 22px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}.sidebar{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;height:max-content;position:sticky;top:94px}.side-label{font-size:11px;font-weight:800;color:#9aa6b5;letter-spacing:1px;padding:8px 10px}.navbtn{width:100%;border:0;background:transparent;border-radius:10px;padding:11px 10px;display:flex;align-items:center;gap:10px;text-align:left;color:#526174;margin:2px 0}.navbtn:hover{background:#f4f8fc}.navbtn.active{background:var(--blue2);color:#0875cb;font-weight:700}.navnum{width:24px;height:24px;border-radius:8px;background:#f0f3f7;display:grid;place-items:center;font-size:11px;font-weight:700}.navbtn.active .navnum{background:var(--blue);color:#fff}.content{min-width:0}.pagehead{margin:2px 0 20px}.eyebrow{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:1.5px}.pagehead h1{font-size:27px;margin:8px 0 7px;letter-spacing:-.8px}.pagehead p{margin:0;color:var(--muted);line-height:1.55}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 16px}.stepcount{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:var(--muted);font-size:12px}.progress{height:5px;border-radius:9px;background:#edf1f5;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;background:var(--blue);border-radius:9px}.field{margin:17px 0}.field label,.label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:7px}.input,select,textarea{width:100%;border:1px solid #dce4ed;border-radius:10px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}.input:focus,select:focus,textarea:focus{border-color:#67b5f2;box-shadow:0 0 0 3px #e8f5ff}textarea{resize:vertical;min-height:110px;line-height:1.65}.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}.btn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 15px;font-weight:700;color:#445367;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{background:#f7faff}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#1176c9}.btn.soft{background:var(--blue2);border-color:#d5ebff;color:#0875cb}.btn.danger{color:#c54b4b}.btn:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px}.actions .right{display:flex;gap:9px}.choice{display:flex;flex-wrap:wrap;gap:9px}.choice label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer}.choice input{accent-color:var(--blue)}.notice-list{display:grid;gap:9px}.notice-item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff}.grip{width:30px;height:30px;border-radius:8px;background:#f2f5f8;color:#8593a3;display:grid;place-items:center;font-weight:800}.notice-item strong{font-size:13px}.notice-item small{display:block;color:var(--muted);margin-top:3px;font-size:11px}.move{display:flex;gap:4px}.iconbtn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#64758a}.iconbtn:disabled{opacity:.3}.subpanel{border:1px solid var(--line);border-radius:13px;padding:16px;margin:14px 0}.subpanel h3{font-size:14px;margin:0 0 12px}.preview{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:16px;line-height:1.85;white-space:pre-wrap}.preview-title{font-size:11px;font-weight:800;color:#8b98a8;letter-spacing:1px;margin-bottom:8px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #dce4ed;border-radius:12px;font-size:13px}.tag{font-size:11px;background:#eaf5ff;color:#0875cb;padding:5px 8px;border-radius:20px;font-weight:700}.homegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.homecard{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px}.homecard h3{margin:0 0 7px;font-size:15px}.homecard p{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 14px}.fileline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.fileline:last-child{border:0}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#17283b;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;box-shadow:var(--shadow);z-index:30;display:none}.footer-note{font-size:11px;color:#9aa6b5;line-height:1.6;margin:18px 2px}.hidden{display:none!important}.inline{display:flex;gap:8px;align-items:center}.inline .input{flex:1}.small{font-size:12px}.person-row{display:flex;gap:8px;align-items:center;margin:8px 0}.person-row .input{padding:9px 10px}.filedrop{border:1px dashed #b9d7ed;border-radius:12px;padding:18px;background:#f8fcff;text-align:center}.filedrop input{max-width:100%;font-size:12px}.badge{display:inline-block;padding:4px 7px;border-radius:6px;background:#f0f3f7;color:#64758a;font-size:10px;font-weight:800}
+@media(max-width:800px){.layout{grid-template-columns:1fr;margin:18px auto}.sidebar{position:static;display:flex;overflow:auto;gap:4px;padding:8px}.side-label{display:none}.navbtn{width:auto;white-space:nowrap;padding:8px}.navbtn .navtext{display:none}.navnum{width:28px;height:28px}.panel{padding:19px}.homegrid{grid-template-columns:1fr}.pagehead h1{font-size:23px}.topbar{height:60px;padding:0 16px}.layout{padding:0 14px}.notice-item{grid-template-columns:30px minmax(0,1fr) auto}.actions{flex-wrap:wrap}.actions>*{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">S</div><div>SMBS-Script<small>SALESIO MIDDLE SCHOOL BROADCASTING SYSTEM</small></div></div>
+ <div class="top-actions"><button class="btn soft" id="homeBtn">홈</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <div class="side-label">SCRIPT WORKFLOW</div>
+ <button class="navbtn active" data-step="0"><span class="navnum">H</span><span class="navtext">홈 · 자료 관리</span></button>
+ <div class="side-label">대본 작성</div>
+ <button class="navbtn" data-step="1"><span class="navnum">1</span><span class="navtext">방송일 입력</span></button>
+ <button class="navbtn" data-step="2"><span class="navnum">2</span><span class="navtext">오프닝 멘트</span></button>
+ <button class="navbtn" data-step="3"><span class="navnum">3</span><span class="navtext">공지사항</span></button>
+ <button class="navbtn" data-step="4"><span class="navnum">4</span><span class="navtext">생일자·축일</span></button>
+ <button class="navbtn" data-step="5"><span class="navnum">5</span><span class="navtext">본명상 진행자</span></button>
+ <button class="navbtn" data-step="6"><span class="navnum">6</span><span class="navtext">대본 생성</span></button>
+</aside>
+<main class="content" id="main"></main>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+const KEY="smbs-script-v1";
+const roles=["교장선생님","교감선생님","성무감","교무기획부장","교과연구부장","안전생활교육부장","독서교육부장","성무복지부장","상담선생님","음악선생님","YGA동아리","학생회장","기타"];
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fresh=()=>({date:todayISO(),opening:"",classPeriod:"",classTypes:[],musicMode:"auto",musicManual:"",massGrade:"",massClass:"",shelterMode:"auto",shelterDate:todayISO(),shelterGrade:"1",lunchMode:"auto",lunchManual:"",notices:["","",""],noticeOrder:["창체","음악사랑반","미사","쉼터","점심메뉴","기타 공지사항 1","기타 공지사항 2","기타 공지사항 3"],role:"교장선생님",customRole:"",speaker:"",birthdayRows:[],people:[],active:0,school:{apiKey:"",officeCode:"",schoolCode:""},savedAt:null});
+let state=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return Object.assign(fresh(),x||{});}catch(e){return fresh();}}
+function save(){state.savedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",2600);}
+function setStep(n){state.active=n;save();render();}
+function dateLabel(v){if(!v)return "";return v.replace(/-/g,".");}
+function nav(){document.querySelectorAll(".navbtn").forEach(b=>{b.classList.toggle("active",Number(b.dataset.step)===state.active);});}
+function head(eyebrow,title,desc){return '<div class="pagehead"><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>';}
+function stepHead(n,title,desc){return head("SMBS-SCRIPT · STEP "+String(n).padStart(2,"0"),title,desc)+'<div class="stepcount"><span>전체 6단계</span><span>'+n+' / 6</span></div><div class="progress"><span style="width:'+(n/6*100)+'%"></span></div>';}
+function actions(prev,next,label){return '<div class="actions">'+(prev?'<button class="btn" data-go="'+prev+'">이전</button>':'<span></span>')+'<div class="right">'+(label?'<button class="btn primary" data-action="'+label+'">다음</button>':'<button class="btn primary" data-go="'+next+'">다음</button>')+'</div></div>';}
+function home(){
+ const people=state.people||[];
+ return head("WORKSPACE","방송 대본 작성","방송일별 대본을 작성하고, 사전 등록한 자료를 불러와 HWPX 문서로 생성합니다.")+
+ '<div class="homegrid">'+
+ '<section class="homecard"><div class="eyebrow">NEW SCRIPT</div><h3>새 방송 대본 작성</h3><p>방송일, 오프닝, 공지사항, 생일자, 본명상 진행자를 순서대로 입력합니다.</p><button class="btn primary" data-go="1">대본 작성 시작</button></section>'+
+ '<section class="homecard"><div class="eyebrow">DATA MANAGEMENT</div><h3>생일자·축일 명단</h3><p>엑셀 파일을 미리 등록합니다. 4단계에서는 방송일 기준으로 해당자를 조회해 미리보기만 제공합니다.</p><div class="filedrop"><input type="file" id="birthdayFile" accept=".xlsx,.xls,.csv"></div><div class="hint">권장 열: 날짜, 유형, 학년, 반, 성명, 부서, 세례명, 구분</div><div class="inline" style="margin-top:10px"><button class="btn" id="templateBtn">엑셀 양식 받기</button><span class="badge">'+(state.birthdayRows.length)+'건 등록</span></div></section>'+
+ '<section class="homecard"><div class="eyebrow">SPEAKER DIRECTORY</div><h3>본명상 진행자 명단</h3><p>직책별 성명을 미리 등록합니다. 5단계에서는 등록된 성명만 선택할 수 있습니다.</p><div id="peopleList">'+(people.length?people.map((p,i)=>'<div class="fileline"><span><b>'+esc(p.name)+'</b> <span class="badge">'+esc(p.role||"기타")+'</span></span><button class="iconbtn" data-delete-person="'+i+'">×</button></div>').join(""):'<div class="empty">등록된 진행자가 없습니다.</div>')+'</div><div class="field"><label>직책</label><select id="newPersonRole">'+roles.map(r=>'<option>'+r+'</option>').join("")+'</select></div><div class="field"><label>성명</label><div class="inline"><input class="input" id="newPersonName" placeholder="성명 입력"><button class="btn primary" id="addPerson">등록</button></div></div></section>'+
+ '<section class="homecard"><div class="eyebrow">LOCAL SETTINGS</div><h3>자동 연동 설정</h3><p>점심메뉴 자동 조회를 위한 NEIS Open API 정보입니다. API 키와 학교 코드는 사용자가 직접 입력해야 합니다.</p><div class="field"><label>NEIS 인증키</label><input class="input" id="apiKey" type="password" value="'+esc(state.school.apiKey)+'" placeholder="인증키"></div><div class="row"><div class="field"><label>교육청 코드</label><input class="input" id="officeCode" value="'+esc(state.school.officeCode)+'" placeholder="예: G10"></div><div class="field"><label>학교 코드</label><input class="input" id="schoolCode" value="'+esc(state.school.schoolCode)+'" placeholder="학교 코드"></div></div><button class="btn" id="saveSchool">연동 설정 저장</button><div class="hint">연동 정보는 이 브라우저에만 저장됩니다. 서버로 전송하지 않습니다.</div></section>'+
+ '</div><p class="footer-note">자료는 현재 사용 중인 브라우저의 로컬 저장소에 보관됩니다. 브라우저 데이터 삭제 또는 다른 기기 사용 시 자료가 자동으로 이동하지 않습니다.</p>';
+}
+function step1(){return stepHead(1,"방송일을 입력하여 주십시오.","방송 대본을 생성할 날짜를 선택합니다.")+'<section class="panel"><div class="field"><label>방송일</label><input class="input" type="date" id="broadcastDate" value="'+esc(state.date)+'"></div><div class="row"><button class="btn" id="todayBtn">오늘</button><button class="btn" id="tomorrowBtn">내일</button></div>'+actions(0,2)+'</section>';}
+function step2(){return stepHead(2,"오프닝 멘트를 입력하여 주십시오.","방송 시작 시 아나운서가 낭독할 내용을 작성합니다.")+'<section class="panel"><div class="field"><label>오프닝 멘트</label><textarea id="opening" placeholder="오프닝 멘트를 입력하십시오.">'+esc(state.opening)+'</textarea><div class="hint">작성한 내용은 줄바꿈을 유지하여 최종 대본에 반영됩니다.</div></div>'+actions(1,3)+'</section>';}
+function moveOrder(i,dir){const j=i+dir;if(j<0||j>=state.noticeOrder.length)return;const a=state.noticeOrder.slice();[a[i],a[j]]=[a[j],a[i]];state.noticeOrder=a;save();render();}
+function step3(){
+ const desc={"창체":"교시 및 창체 활동 유형","음악사랑반":"자동 또는 수동 안내","미사":"학년·반 초대미사","쉼터":"자동 운영 또는 미운영","점심메뉴":"자동 조회 또는 수동 입력"};
+ const list=state.noticeOrder.map((name,i)=>'<div class="notice-item"><div class="grip">'+(i+1)+'</div><div><strong>'+esc(name)+'</strong><small>'+(desc[name]||"직접 입력하는 공지사항")+'</small></div><div class="move"><button class="iconbtn" data-up="'+i+'" '+(i===0?"disabled":"")+'>↑</button><button class="iconbtn" data-down="'+i+'" '+(i===state.noticeOrder.length-1?"disabled":"")+'>↓</button></div></div>').join("");
+ return stepHead(3,"공지사항을 설정하여 주십시오.","공지 항목을 구성하고 위·아래 버튼으로 실제 방송 송출 순서를 조정합니다.")+
+ '<section class="panel"><h2>공지 송출 순서</h2><div class="notice-list">'+list+'</div><div class="field"><button class="btn" id="addNotice">＋ 기타 공지사항 추가</button></div><div class="hint">각 항목의 위·아래 버튼을 눌러 송출 순서를 변경할 수 있습니다.</div></section>'+
+ '<section class="panel"><h2>항목별 세부 내용</h2>'+
+ '<div class="subpanel"><h3>창체</h3><div class="field"><label>교시</label><input class="input" id="classPeriod" type="number" min="1" max="10" value="'+esc(state.classPeriod)+'" placeholder="교시 입력"></div><div class="field"><label>활동 유형 (복수 선택 가능)</label><div class="choice">'+["봉사활동","자율·자치활동","동아리활동"].map(x=>'<label><input type="checkbox" data-classtype="'+x+'" '+(state.classTypes.includes(x)?"checked":"")+'> '+x+'</label>').join("")+'</div></div></div>'+
+ '<div class="subpanel"><h3>음악사랑반</h3><div class="choice"><label><input type="radio" name="musicMode" value="auto" '+(state.musicMode==="auto"?"checked":"")+'> 자동</label><label><input type="radio" name="musicMode" value="manual" '+(state.musicMode==="manual"?"checked":"")+'> 수동</label></div><div class="field"><input class="input" id="musicManual" value="'+esc(state.musicManual)+'" placeholder="수동 안내 내용" '+(state.musicMode==="auto"?"disabled":"")+'></div><div class="hint">자동 안내 데이터는 추후 학교 방송 일정표 연동 시 채워집니다.</div></div>'+
+ '<div class="subpanel"><h3>미사</h3><div class="row"><div class="field"><label>학년</label><select id="massGrade"><option value="">선택</option>'+[1,2,3].map(x=>'<option value="'+x+'" '+(String(state.massGrade)===String(x)?"selected":"")+'>'+x+'학년</option>').join("")+'</select></div><div class="field"><label>반</label><input class="input" id="massClass" value="'+esc(state.massClass)+'" placeholder="반"></div></div><div class="hint">선택한 학년·반의 초대미사 안내로 작성됩니다.</div></div>'+
+ '<div class="subpanel"><h3>쉼터</h3><div class="choice"><label><input type="radio" name="shelterMode" value="auto" '+(state.shelterMode==="auto"?"checked":"")+'> 자동</label><label><input type="radio" name="shelterMode" value="off" '+(state.shelterMode==="off"?"checked":"")+'> 미운영</label></div><div class="field"><label>쉼터 동기화</label><div class="row"><input class="input" type="date" id="shelterDate" value="'+esc(state.shelterDate)+'"><select id="shelterGrade">'+[1,2,3].map(x=>'<option value="'+x+'" '+(String(state.shelterGrade)===String(x)?"selected":"")+'>'+x+'학년</option>').join("")+'</select></div><div class="hint">선택한 날짜를 지정 학년의 쉼터 이용일로 기록합니다. 이 설정은 이 브라우저에 저장됩니다.</div></div><button class="btn soft" id="syncShelter">↻ 동기화</button><span class="hint" id="syncStatus"></span></div>'+
+ '<div class="subpanel"><h3>점심메뉴</h3><div class="choice"><label><input type="radio" name="lunchMode" value="auto" '+(state.lunchMode==="auto"?"checked":"")+'> 자동</label><label><input type="radio" name="lunchMode" value="manual" '+(state.lunchMode==="manual"?"checked":"")+'> 수동</label></div><div class="field"><textarea id="lunchManual" style="min-height:70px" placeholder="수동 메뉴 입력" '+(state.lunchMode==="auto"?"disabled":"")+'>'+esc(state.lunchManual)+'</textarea></div><div class="hint">자동은 홈 화면에 저장한 NEIS 인증키·교육청 코드·학교 코드가 있어야 실제 조회됩니다.</div><button class="btn" id="testLunch">선택한 방송일 메뉴 조회</button><div class="hint" id="lunchStatus"></div></div>'+
+ '<div class="subpanel"><h3>기타 공지사항</h3><div id="otherNotices">'+state.notices.map((v,i)=>'<div class="field"><label>기타 공지사항 '+(i+1)+'</label><div class="inline"><input class="input otherNotice" data-index="'+i+'" value="'+esc(v)+'" placeholder="공지사항 입력">'+(i>=3?'<button class="iconbtn" data-remove-notice="'+i+'">×</button>':'')+'</div></div>').join("")+'</div><button class="btn" id="addOther">＋ 기타 공지사항 추가</button></div>'+
+ actions(2,4)+'</section>';
+}
+function birthdaysForDate(){
+ const mmdd=state.date.slice(5);
+ return (state.birthdayRows||[]).filter(r=>{
+  const raw=String(r.날짜||r.date||r.생일||r.축일||"").trim();
+  const norm=raw.replace(/\//g,"-").replace(/\./g,"-");
+  return norm===state.date||norm===mmdd||norm.endsWith("-"+mmdd)||norm.slice(0,5)===mmdd;
+ });
+}
+function step4(){
+ const rows=birthdaysForDate();
+ const students=rows.filter(r=>String(r.유형||r.type||"학생").includes("학생") && !String(r.구분||r.event||"").includes("축일"));
+ const teachers=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")||String(r.구분||r.event||"").includes("축일"));
+ let lines=[];
+ students.forEach(r=>lines.push((r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")));
+ teachers.forEach(r=>lines.push((r.부서||r.소속||"")+" "+(r.성명||r.이름||"")+" 선생님"+(String(r.구분||r.event||"").includes("축일")&&r.세례명?" (세례명: "+r.세례명+")":"")));
+ const empty=rows.length===0;
+ const preview=empty?"오늘 생일을 맞은 살레시안은 없습니다.":"오늘 생일(교직원은 축일 포함)자는 다음과 같습니다.\n"+lines.join("\n");
+ return stepHead(4,"생일자 및 축일 안내를 확인하여 주십시오.","홈에서 미리 등록한 엑셀 파일을 방송일 기준으로 조회합니다. 이 단계에서는 등록·수정할 수 없습니다.")+
+ '<section class="panel"><div class="inline" style="justify-content:space-between"><h2>생일자·축일 조회 결과</h2><span class="tag">미리보기 전용</span></div><div class="hint">방송일: '+dateLabel(state.date)+' · 엑셀에서 일치한 행 '+rows.length+'건</div><div class="preview" style="margin-top:14px">'+esc(preview)+'</div>'+(empty?'<div class="hint">홈 화면에서 엑셀 명단을 등록했는지, 날짜 열의 형식이 YYYY-MM-DD 또는 MM-DD인지 확인하십시오.</div>':'')+'<div class="actions"><button class="btn" data-go="3">이전</button><button class="btn primary" data-go="5">다음</button></div></section>';
+}
+function step5(){
+ const personOptions=(state.people||[]).map(p=>'<option value="'+esc(p.name)+'" '+(state.speaker===p.name?"selected":"")+'>'+esc(p.name)+' · '+esc(p.role)+'</option>').join("");
+ const roleOptions=roles.map(r=>'<option value="'+r+'" '+(state.role===r?"selected":"")+'>'+r+'</option>').join("");
+ const roleText=state.role==="기타"?(state.customRole||"기타"):state.role;
+ return stepHead(5,"오늘 본명상 진행자를 입력하여 주십시오.","직책을 선택하고 홈 화면에서 미리 등록한 성명을 지정합니다.")+
+ '<section class="panel"><div class="field"><label>직책</label><select id="speakerRole">'+roleOptions+'</select></div><div class="field '+(state.role==="기타"?"":"hidden")+'" id="customRoleWrap"><label>기타 직책</label><input class="input" id="customRole" value="'+esc(state.customRole)+'" placeholder="직책을 입력하십시오."></div><div class="field"><label>성명</label><select id="speakerName"><option value="">미리 등록된 인원을 선택하십시오.</option>'+personOptions+'</select><div class="hint">성명은 홈 화면의 ‘본명상 진행자 명단’에서 사전 등록합니다. 이 단계에서는 신규 등록하지 않습니다.</div></div><div class="preview"><div class="preview-title">방송 대본 미리보기</div>오늘 본명상은 '+esc(roleText)+' '+esc(state.speaker||"(성명 미선택)")+'님께서 진행하시겠습니다.</div><div class="actions"><button class="btn" data-go="4">이전</button><button class="btn primary" id="toFinal">다음</button></div></section>';
+}
+function scriptText(){
+ const out=[];
+ out.push("살레시오중학교 방송부 SMBS");
+ out.push("아침 명상의 시간 대본");
+ out.push("방송일: "+dateLabel(state.date));
+ out.push("");
+ if(state.opening.trim()){out.push("[오프닝 멘트]");out.push(state.opening.trim());out.push("");}
+ const rows=birthdaysForDate();
+ const students=rows.filter(r=>String(r.유형||r.type||"학생").includes("학생") && !String(r.구분||r.event||"").includes("축일"));
+ const teachers=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")||String(r.구분||r.event||"").includes("축일"));
+ const birthday=rows.length===0?"오늘 생일을 맞은 살레시안은 없습니다.":"오늘 생일(교직원은 축일 포함)자는 다음과 같습니다.\n"+students.map(r=>(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")).concat(teachers.map(r=>(r.부서||r.소속||"")+" "+(r.성명||r.이름||"")+" 선생님"+(String(r.구분||r.event||"").includes("축일")&&r.세례명?" (세례명: "+r.세례명+")":""))).join("\n");
+ const map={
+ "창체":()=>state.classPeriod?state.classPeriod+"교시 창체: "+(state.classTypes.length?state.classTypes.join(", "):"활동 안내"):"창체 안내 없음",
+ "음악사랑반":()=>state.musicMode==="manual"?(state.musicManual||"음악사랑반 안내"): "음악사랑반 안내 (자동 자료 연동 대기)",
+ "미사":()=>state.massGrade&&state.massClass?state.massGrade+"학년 "+state.massClass+"반 초대미사":"초대미사 안내 없음",
+ "쉼터":()=>state.shelterMode==="off"?"쉼터 미운영":state.shelterGrade+"학년 쉼터 이용 안내",
+ "점심메뉴":()=>state.lunchMode==="manual"?(state.lunchManual||"점심메뉴 안내"):(state.lunchResult||"점심메뉴 자동 조회 자료 없음")
+ };
+ state.noticeOrder.forEach(name=>{
+  const m=name.match(/^기타 공지사항 (\d+)$/);
+  let val="";
+  if(map[name])val=map[name]();
+  else if(m)val=(state.notices[Number(m[1])-1]||"").trim();
+  if(val)out.push("["+name+"]",val,"");
+ });
+ out.push("[생일자 및 축일 안내]",birthday,"");
+ out.push("[본명상 진행자]", "오늘 본명상은 "+(state.role==="기타"?state.customRole:state.role)+" "+state.speaker+"님께서 진행하시겠습니다.","");
+ return out.join("\n");
+}
+function step6(){
+ const filename=state.date.replace(/-/g,"")+" 아침 명상의 시간 대본.hwpx";
+ return stepHead(6,"생성된 대본을 다운로드하실 수 있습니다.","입력한 내용을 확인한 뒤 HWPX 문서로 생성합니다.")+
+ '<section class="panel"><div class="inline" style="justify-content:space-between"><h2>최종 대본</h2><span class="tag">HWPX 문서</span></div><div class="fileline"><span>▤ &nbsp;<b>'+esc(filename)+'</b></span><span class="badge">.hwpx</span></div><div class="preview" style="max-height:380px;overflow:auto;margin-top:14px">'+esc(scriptText())+'</div><div class="actions"><button class="btn" data-go="5">이전</button><div class="right"><button class="btn" id="saveLocation">저장위치 변경</button><button class="btn primary" id="downloadHwpx">↓ 다운로드</button></div></div><div class="hint">기본 다운로드 방식은 브라우저의 다운로드 폴더를 사용합니다. 저장위치 변경은 지원 브라우저에서 파일 저장 대화상자를 엽니다.</div><div class="actions"><button class="btn" data-go="0">처음으로</button></div></section>';
+}
+function render(){
+ nav();const m=document.getElementById("main");
+ m.innerHTML=state.active===0?home():state.active===1?step1():state.active===2?step2():state.active===3?step3():state.active===4?step4():state.active===5?step5():step6();
+ bind();
+}
+function bind(){
+ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setStep(Number(b.dataset.go))));
+ document.getElementById("homeBtn").onclick=()=>setStep(0);
+ document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>setStep(Number(b.dataset.step)));
+ const by=id=>document.getElementById(id);
+ if(by("broadcastDate")){by("broadcastDate").onchange=e=>{state.date=e.target.value;save();};by("todayBtn").onclick=()=>{state.date=todayISO();save();render();};by("tomorrowBtn").onclick=()=>{const d=new Date();d.setDate(d.getDate()+1);state.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");save();render();};}
+ if(by("opening"))by("opening").oninput=e=>{state.opening=e.target.value;save();};
+ if(by("classPeriod"))by("classPeriod").oninput=e=>{state.classPeriod=e.target.value;save();};
+ document.querySelectorAll("[data-classtype]").forEach(c=>c.onchange=()=>{state.classTypes=Array.from(document.querySelectorAll("[data-classtype]:checked")).map(x=>x.dataset.classtype);save();});
+ document.querySelectorAll('input[name="musicMode"]').forEach(c=>c.onchange=()=>{state.musicMode=c.value;save();render();});
+ if(by("musicManual"))by("musicManual").oninput=e=>{state.musicManual=e.target.value;save();};
+ if(by("massGrade"))by("massGrade").onchange=e=>{state.massGrade=e.target.value;save();};
+ if(by("massClass"))by("massClass").oninput=e=>{state.massClass=e.target.value;save();};
+ document.querySelectorAll('input[name="shelterMode"]').forEach(c=>c.onchange=()=>{state.shelterMode=c.value;save();});
+ if(by("shelterDate"))by("shelterDate").onchange=e=>{state.shelterDate=e.target.value;save();};
+ if(by("shelterGrade"))by("shelterGrade").onchange=e=>{state.shelterGrade=e.target.value;save();};
+ if(by("syncShelter"))by("syncShelter").onclick=()=>{const key="smbs-shelter-sync";let data={};try{data=JSON.parse(localStorage.getItem(key)||"{}");}catch(e){}data[state.shelterDate]=state.shelterGrade;localStorage.setItem(key,JSON.stringify(data));by("syncStatus").textContent="저장 완료: "+dateLabel(state.shelterDate)+" · "+state.shelterGrade+"학년";toast("쉼터 이용일 동기화 완료");};
+ document.querySelectorAll('input[name="lunchMode"]').forEach(c=>c.onchange=()=>{state.lunchMode=c.value;save();render();});
+ if(by("lunchManual"))by("lunchManual").oninput=e=>{state.lunchManual=e.target.value;save();};
+ if(by("testLunch"))by("testLunch").onclick=fetchLunch;
+ document.querySelectorAll(".otherNotice").forEach(c=>c.oninput=()=>{state.notices[Number(c.dataset.index)]=c.value;save();});
+ document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>moveOrder(Number(b.dataset.up),-1));
+ document.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>moveOrder(Number(b.dataset.down),1));
+ if(by("addNotice"))by("addNotice").onclick=()=>{const n=state.notices.length+1;state.notices.push("");state.noticeOrder.push("기타 공지사항 "+n);save();render();};
+ if(by("addOther"))by("addOther").onclick=()=>{state.notices.push("");const n=state.notices.length;state.noticeOrder.push("기타 공지사항 "+n);save();render();};
+ document.querySelectorAll("[data-remove-notice]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.removeNotice);state.notices.splice(i,1);state.noticeOrder=state.noticeOrder.filter(x=>x!=="기타 공지사항 "+(i+1));state.noticeOrder=state.noticeOrder.map(x=>{const m=x.match(/^기타 공지사항 (\d+)$/);return m&&Number(m[1])>i+1?"기타 공지사항 "+(Number(m[1])-1):x;});save();render();});
+ if(by("speakerRole"))by("speakerRole").onchange=e=>{state.role=e.target.value;save();render();};
+ if(by("customRole"))by("customRole").oninput=e=>{state.customRole=e.target.value;save();};
+ if(by("speakerName"))by("speakerName").onchange=e=>{state.speaker=e.target.value;save();render();};
+ if(by("toFinal"))by("toFinal").onclick=()=>{if(!state.speaker){toast("본명상 진행자를 선택하십시오.");return;}if(state.role==="기타"&&!state.customRole.trim()){toast("기타 직책을 입력하십시오.");return;}setStep(6);};
+ if(by("downloadHwpx"))by("downloadHwpx").onclick=()=>generateHwpx(false);
+ if(by("saveLocation"))by("saveLocation").onclick=()=>generateHwpx(true);
+ if(by("birthdayFile"))by("birthdayFile").onchange=importBirthday;
+ if(by("templateBtn"))by("templateBtn").onclick=downloadTemplate;
+ if(by("addPerson"))by("addPerson").onclick=()=>{const name=by("newPersonName").value.trim();if(!name){toast("성명을 입력하십시오.");return;}const role=by("newPersonRole").value;if(!state.people.some(p=>p.name===name&&p.role===role))state.people.push({name,role});save();render();toast("진행자 명단에 등록했습니다.");};
+ document.querySelectorAll("[data-delete-person]").forEach(b=>b.onclick=()=>{state.people.splice(Number(b.dataset.deletePerson),1);if(!state.people.some(p=>p.name===state.speaker))state.speaker="";save();render();});
+ if(by("saveSchool"))by("saveSchool").onclick=()=>{state.school={apiKey:by("apiKey").value.trim(),officeCode:by("officeCode").value.trim(),schoolCode:by("schoolCode").value.trim()};save();toast("자동 연동 설정을 저장했습니다.");};
+}
+function importBirthday(e){
+ const file=e.target.files[0];if(!file)return;
+ if(!window.XLSX){toast("엑셀 처리 라이브러리를 불러오지 못했습니다.");return;}
+ const reader=new FileReader();
+ reader.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:"array",cellDates:true});const rows=[];wb.SheetNames.forEach(sn=>{XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:""}).forEach(row=>{const x={};Object.keys(row).forEach(k=>x[String(k).trim()]=row[k] instanceof Date?formatDateCell(row[k]):row[k]);if(Object.values(x).some(v=>String(v).trim()))rows.push(x);});});state.birthdayRows=rows;save();render();toast(rows.length+"건의 명단을 등록했습니다.");}catch(err){toast("엑셀 파일을 읽지 못했습니다. 양식을 확인하십시오.");}};
+ reader.readAsArrayBuffer(file);
+}
+function formatDateCell(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function downloadTemplate(){
+ if(!window.XLSX){toast("엑셀 라이브러리를 불러오지 못했습니다.");return;}
+ const rows=[{날짜:"2026-12-15",유형:"학생",학년:1,반:2,성명:"홍길동",부서:"",세례명:"",구분:"생일"},{날짜:"2026-12-15",유형:"교직원",학년:"",반:"",성명:"김선생",부서:"교무부",세례명:"요한",구분:"축일"}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"명단");XLSX.writeFile(wb,"SMBS-Script_생일자명단_양식.xlsx");
+}
+async function fetchLunch(){
+ const s=state.school;if(!s.apiKey||!s.officeCode||!s.schoolCode){toast("홈에서 NEIS 인증키와 학교 코드를 먼저 설정하십시오.");return;}
+ const box=document.getElementById("lunchStatus");if(box)box.textContent="조회 중…";
+ const ymd=state.date.replace(/-/g,"");
+ const url="https://open.neis.go.kr/hub/mealServiceDietInfo?KEY="+encodeURIComponent(s.apiKey)+"&Type=json&pIndex=1&pSize=10&ATPT_OFCDC_SC_CODE="+encodeURIComponent(s.officeCode)+"&SD_SCHUL_CODE="+encodeURIComponent(s.schoolCode)+"&MLSV_YMD="+ymd;
+ try{const res=await fetch(url);if(!res.ok)throw new Error("HTTP "+res.status);const data=await res.json();const rows=data.mealServiceDietInfo&&data.mealServiceDietInfo[1]&&data.mealServiceDietInfo[1].row;if(!rows||!rows.length)throw new Error("해당 날짜의 급식 정보가 없습니다.");state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\/?>/gi,"\n").replace(/\s*\([^)]*\)/g,"").trim()).join("\n");save();if(box)box.textContent="조회 완료. 자동 메뉴가 대본에 반영됩니다.";toast("점심메뉴를 조회했습니다.");}catch(err){if(box)box.textContent="조회 실패: "+err.message;toast("급식 자동 조회에 실패했습니다.");}
+}
+function xml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
+function makeSection(text){
+ const lines=text.split(/\r?\n/);let id=0;
+ const paras=lines.map(line=>'<hp:p id="'+(id++)+'" paraPrIDRef="0" styleIDRef="0"><hp:run charPrIDRef="0"><hp:t>'+xml(line)+'</hp:t></hp:run></hp:p>').join("");
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+ '<hs:sec xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core"><hp:p id="'+(id++)+'" paraPrIDRef="0" styleIDRef="0"><hp:run charPrIDRef="0"><hp:secPr><hp:grid lineGrid="0" charGrid="0"/><hp:startNum pageStarts="0" page="1" pic="1" tbl="1" equation="1"/><hp:pagePr landscape="WIDELY" width="59528" height="84186" gutterType="LEFT_ONLY"><hp:margin header="4252" footer="4252" gutter="0" left="5669" right="5669" top="5669" bottom="5669"/></hp:pagePr><hp:footNotePr><hp:autoNum num="1" type="CONTINUOUS"/></hp:footNotePr><hp:endNotePr><hp:autoNum num="1" type="CONTINUOUS"/></hp:endNotePr><hp:pageBorderFill borderFillIDRef="1" textBorder="0" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="0" right="0" top="0" bottom="0"/></hp:pageBorderFill></hp:secPr></hp:run></hp:p>'+paras+'</hs:sec>';
+}
+function makeHeader(){
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+ '<hh:head xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" version="1.2" secCnt="1">'+
+ '<hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>'+
+ '<hh:refList><hh:fontfaces itemCnt="1"><hh:fontface lang="HANGUL" fontCnt="1"><hh:font id="0" face="함초롬바탕" type="TTF" isEmbedded="0"/></hh:fontface></hh:fontfaces>'+
+ '<hh:borderFills itemCnt="1"><hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE"><hh:slash type="NONE" Crooked="0" isCounter="0" darker="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0" darker="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill></hh:borderFills>'+
+ '<hh:charProperties itemCnt="1"><hh:charPr id="0" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/><hh:italic/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="0" offsetY="0"/></hh:charPr></hh:charProperties>'+
+ '<hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties><hh:numberings itemCnt="1"><hh:numbering id="0" start="1"><hh:paraHead start="1" level="0" align="LEFT" useInstWidth="0" autoIndent="0" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="0"><hh:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar="."/><hh:checkable checked="0"/></hh:paraHead></hh:numbering></hh:numberings><hh:bullets itemCnt="1"><hh:bullet id="0" char="●" checked="0" useImage="0"><hh:paraHead start="1" level="0" align="LEFT" useInstWidth="0" autoIndent="0" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="BULLET" charPrIDRef="0"/></hh:bullet></hh:bullets><hh:paraProperties itemCnt="1"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK" /><hh:autoSpacing eAsianEng="0" eAsianNum="0"/></hh:paraPr></hh:paraProperties><hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList></hh:head>';
+}
+async function generateHwpx(saveAs){
+ if(!window.JSZip){toast("문서 생성 라이브러리를 불러오지 못했습니다.");return;}
+ const textBody=scriptText();
+ const name=state.date.replace(/-/g,"")+" 아침 명상의 시간 대본.hwpx";
+ const zip=new JSZip();
+ zip.file("mimetype","application/hwp+zip",{compression:"STORE"});
+ zip.file("version.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" major="5" minor="1" micro="0" buildNumber="0" os="Windows" xmlVersion="1.2" application="Hancom Office Hangul" appVersion="11.0.0.0"/>');
+ zip.file("META-INF/container.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>');
+ zip.file("Contents/content.hpf",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" unique-identifier="uid"><opf:metadata><dc:title>'+xml(name.replace(".hwpx",""))+'</dc:title><dc:language>ko</dc:language></opf:metadata><opf:manifest><opf:item id="header" href="header.xml" media-type="application/xml"/><opf:item id="section0" href="section0.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="section0"/></opf:spine></opf:package>');
+ zip.file("Contents/header.xml",makeHeader());
+ zip.file("Contents/section0.xml",makeSection(textBody));
+ zip.file("settings.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ha:HWPApplicationSetting xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app"><ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/></ha:HWPApplicationSetting>');
+ zip.file("Preview/PrvText.txt",textBody);
+ zip.file("META-INF/manifest.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/hwp+zip"/><manifest:file-entry manifest:full-path="Contents/content.hpf" manifest:media-type="application/xml"/><manifest:file-entry manifest:full-path="Contents/header.xml" manifest:media-type="application/xml"/><manifest:file-entry manifest:full-path="Contents/section0.xml" manifest:media-type="application/xml"/></manifest:manifest>');
+ const blob=await zip.generateAsync({type:"blob",mimeType:"application/hwp+zip",compression:"DEFLATE",compressionOptions:{level:6}});
+ if(saveAs&&window.showSaveFilePicker){
+  try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:"한글 문서",accept:{"application/hwp+zip":[".hwpx"]}}]});const w=await handle.createWritable();await w.write(blob);await w.close();toast("지정한 위치에 저장했습니다.");return;}catch(e){if(e.name==="AbortError")return;toast("저장 위치 선택에 실패하여 일반 다운로드로 전환합니다.");}
+ }
+ const a=document.createElement("a");const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("HWPX 대본 다운로드를 시작했습니다.");
+}
+render();
+})();
+</script>
+</body>
+</html>
