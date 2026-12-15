@@ -302,7 +302,7 @@ async function fetchLunch(){
   if(!res.ok)throw new Error("급식 조회 HTTP "+res.status);
   const data=await res.json();const rows=data.mealServiceDietInfo&&data.mealServiceDietInfo[1]&&data.mealServiceDietInfo[1].row;
   if(!rows||!rows.length)throw new Error("해당 날짜의 급식 정보가 없습니다.");
-  state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\s*\/?>/gi,"\n").replace(/\s*\([^)]*\)/g,"").trim()).join("\\n");save();
+  state.lunchResult=rows.map(r=>String(r.DDISH_NM||"").replace(/<br\s*\/?>/gi,"\n").replace(/\s*\([^)]*\)/g,"").trim()).join("\n");save();
   if(box)box.textContent=(school.SCHUL_NM||"학교")+" · 급식 조회 완료";toast("점심메뉴를 조회했습니다.");
  }catch(err){if(box)box.textContent="조회 실패: "+err.message;toast("급식 자동 조회에 실패했습니다.");}
 }
@@ -317,13 +317,22 @@ function makeSection(){
   const r=doc.createElementNS(hp,"hp:run");r.setAttribute("charPrIDRef",String(charId));const t=doc.createElementNS(hp,"hp:t");t.textContent=text;r.appendChild(t);p.appendChild(r);return p;
  }
  const sec=para("",0,0),secPr=doc.createElementNS(hp,"hp:secPr");
- secPr.appendChild(doc.createElementNS(hp,"hp:grid"));
+ const grid=doc.createElementNS(hp,"hp:grid");Object.entries({lineGrid:"0",charGrid:"0",wonggojiFormat:"0"}).forEach(([k,v])=>grid.setAttribute(k,v));secPr.appendChild(grid);
+ const startNum=doc.createElementNS(hp,"hp:startNum");Object.entries({pageStartsOn:"BOTH",page:"0",pic:"0",tbl:"0",equation:"0"}).forEach(([k,v])=>startNum.setAttribute(k,v));secPr.appendChild(startNum);
+ const visibility=doc.createElementNS(hp,"hp:visibility");Object.entries({hideFirstHeader:"0",hideFirstFooter:"0",hideFirstMasterPage:"0",border:"SHOW_ALL",fill:"SHOW_ALL",hideFirstPageNum:"0",hideFirstEmptyLine:"0",showLineNumber:"0"}).forEach(([k,v])=>visibility.setAttribute(k,v));secPr.appendChild(visibility);
+ const lineNo=doc.createElementNS(hp,"hp:lineNumberShape");Object.entries({restartType:"0",countBy:"0",distance:"0",startNumber:"0"}).forEach(([k,v])=>lineNo.setAttribute(k,v));secPr.appendChild(lineNo);
  const page=doc.createElementNS(hp,"hp:pagePr");Object.entries({landscape:"WIDELY",width:"59528",height:"84186",gutterType:"LEFT_ONLY"}).forEach(([k,v])=>page.setAttribute(k,v));
- const margin=doc.createElementNS(hp,"hp:margin");Object.entries({header:"0",footer:"0",gutter:"0",left:"2125",right:"2125",top:"2125",bottom:"2125"}).forEach(([k,v])=>margin.setAttribute(k,v));page.appendChild(margin);secPr.appendChild(page);sec.firstChild.appendChild(secPr);root.appendChild(sec);
+ const margin=doc.createElementNS(hp,"hp:margin");Object.entries({header:"0",footer:"0",gutter:"0",left:"2125",right:"2125",top:"2125",bottom:"2125"}).forEach(([k,v])=>margin.setAttribute(k,v));page.appendChild(margin);secPr.appendChild(page);
+ ["footNotePr","endNotePr"].forEach(tag=>secPr.appendChild(doc.createElementNS(hp,"hp:"+tag)));
+ ["BOTH","EVEN","ODD"].forEach(type=>{const pb=doc.createElementNS(hp,"hp:pageBorderFill");Object.entries({type,borderFillIDRef:"1",textBorder:"PAPER",headerInside:"0",footerInside:"0",fillArea:"PAPER"}).forEach(([k,v])=>pb.setAttribute(k,v));const off=doc.createElementNS(hp,"hp:offset");Object.entries({left:"1417",right:"1417",top:"1417",bottom:"1417"}).forEach(([k,v])=>off.setAttribute(k,v));pb.appendChild(off);secPr.appendChild(pb);});
+ sec.firstChild.appendChild(secPr);
+ const ctrl=doc.createElementNS(hp,"hp:ctrl"),col=doc.createElementNS(hp,"hp:colPr");Object.entries({id:"",type:"NEWSPAPER",layout:"LEFT",colCount:"1",sameSz:"1",sameGap:"0"}).forEach(([k,v])=>col.setAttribute(k,v));ctrl.appendChild(col);sec.firstChild.appendChild(ctrl);root.appendChild(sec);
  function table(body,index){
   const outer=para("",0,7),tbl=doc.createElementNS(hp,"hp:tbl");
   Object.entries({id:String(1273284207+index),zOrder:String(index),numberingType:"TABLE",textWrap:"TOP_AND_BOTTOM",textFlow:"BOTH_SIDES",lock:"0",dropcapstyle:"None",pageBreak:"CELL",repeatHeader:"1",rowCnt:"1",colCnt:"1",cellSpacing:"0",borderFillIDRef:"3",noAdjust:"0"}).forEach(([k,v])=>tbl.setAttribute(k,v));
-  const sz=doc.createElementNS(hp,"hp:sz");Object.entries({width:"54712",widthRelTo:"ABSOLUTE",height:"8000",heightRelTo:"ABSOLUTE",protect:"0"}).forEach(([k,v])=>sz.setAttribute(k,v));tbl.appendChild(sz);
+  const estimatedLines=String(body||"").split("\n").reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/62)),0);
+  const tableHeight=Math.max(8000,estimatedLines*1250+1600);
+  const sz=doc.createElementNS(hp,"hp:sz");Object.entries({width:"54712",widthRelTo:"ABSOLUTE",height:String(tableHeight),heightRelTo:"ABSOLUTE",protect:"0"}).forEach(([k,v])=>sz.setAttribute(k,v));tbl.appendChild(sz);
   const pos=doc.createElementNS(hp,"hp:pos");Object.entries({treatAsChar:"1",affectLSpacing:"0",flowWithText:"1",allowOverlap:"0",holdAnchorAndSO:"0",vertRelTo:"PARA",horzRelTo:"COLUMN",vertAlign:"TOP",horzAlign:"LEFT",vertOffset:"0",horzOffset:"0"}).forEach(([k,v])=>pos.setAttribute(k,v));tbl.appendChild(pos);
   const out=doc.createElementNS(hp,"hp:outMargin");Object.entries({left:"283",right:"283",top:"283",bottom:"283"}).forEach(([k,v])=>out.setAttribute(k,v));tbl.appendChild(out);
   const inn=doc.createElementNS(hp,"hp:inMargin");Object.entries({left:"510",right:"510",top:"141",bottom:"141"}).forEach(([k,v])=>inn.setAttribute(k,v));tbl.appendChild(inn);
@@ -333,7 +342,7 @@ function makeSection(){
   tc.appendChild(sub);
   const addr=doc.createElementNS(hp,"hp:cellAddr");addr.setAttribute("colAddr","0");addr.setAttribute("rowAddr","0");tc.appendChild(addr);
   const span=doc.createElementNS(hp,"hp:cellSpan");span.setAttribute("colSpan","1");span.setAttribute("rowSpan","1");tc.appendChild(span);
-  const cellSize=doc.createElementNS(hp,"hp:cellSz");cellSize.setAttribute("width","54712");cellSize.setAttribute("height","8000");tc.appendChild(cellSize);
+  const cellSize=doc.createElementNS(hp,"hp:cellSz");cellSize.setAttribute("width","54712");cellSize.setAttribute("height",String(tableHeight));tc.appendChild(cellSize);
   const cellMargin=doc.createElementNS(hp,"hp:cellMargin");Object.entries({left:"510",right:"510",top:"141",bottom:"141"}).forEach(([k,v])=>cellMargin.setAttribute(k,v));tc.appendChild(cellMargin);
   tr.appendChild(tc);tbl.appendChild(tr);outer.firstChild.appendChild(tbl);outer.firstChild.appendChild(doc.createElementNS(hp,"hp:t"));return outer;
  }
