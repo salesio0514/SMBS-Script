@@ -377,8 +377,8 @@ function makeSection(){
   el("t",{},run);return outer;
  }
  const title=para("",20,11,1400),firstRun=title.firstChild;addSectionProperties(firstRun);
- const tr=el("run",{charPrIDRef:"11"},title);el("t",{},tr).textContent=dateKorean(state.date)+" 아침 명상의 시간";
- title.removeChild(title.lastChild);lineSegments(title,dateKorean(state.date)+" 아침 명상의 시간",1400);root.appendChild(title);
+ el("t",{},firstRun).textContent=dateKorean(state.date)+" 아침 명상의 시간";
+ lineSegments(title,dateKorean(state.date)+" 아침 명상의 시간",1400);root.appendChild(title);
  scriptSections().forEach((x,i)=>{root.appendChild(para(x.heading,21,8,1100));root.appendChild(makeTable(x.body,i));});
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+new XMLSerializer().serializeToString(root);
 }
