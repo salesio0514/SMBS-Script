@@ -158,22 +158,22 @@ function noticesAnnouncement(){
   if(state.classTypes.includes("동아리활동"))classLines.push("각 동아리 활동실에서 진행되오니 "+state.classPeriod+"교시 창체시간에는 동아리 활동실로 이동하시길 바랍니다.");
   else classLines.push(state.classPeriod+"교시에 각 교실에서 담임 선생님의 안내를 받으시길 바랍니다.");
  }
- if(classLines.length)parts["창체"]="창체\n"+classLines.join("\n");
+ if(classLines.length)parts["창체"]=""+classLines.join("\n");
  if(state.musicMode==="manual"){
-  if(state.musicManual.trim())parts["음악사랑반"]="음악사랑반\n"+state.musicManual.trim();
+  if(state.musicManual.trim())parts["음악사랑반"]=""+state.musicManual.trim();
  }else{
   const day=new Date(state.date+"T00:00:00").getDay(),music={2:"클라리넷과 색소폰",3:"밴드부",4:"전체 합주",5:"플루트, 트럼펫, 트롬본"}[day];
   if(music)parts["음악사랑반"]="음악사랑반\n음악사랑반 단원들에게 알립니다.\n"+(music==="전체 합주"?"오늘은 음악사랑반 전체 합주가 있는 날입니다. 음악사랑반 모든 단원들은 방과후 음악실로 모여주시길 바랍니다.":"오늘은 "+music+" 레슨이 있는 날입니다. 해당 단원들은 방과후 음악실로 모여주시길 바랍니다.");
  }
- if(state.massGrade&&state.massClass)parts["미사"]="미사\n성무복지부에서 알립니다.\n오늘 4교시에는 미사가 있습니다. "+state.massGrade+"학년 "+state.massClass+"반 초대미사로 진행되오니 예비자들과 "+state.massGrade+"학년 "+state.massClass+"반 살레시안들은 모두 참석하시기 바랍니다. 1,2,3학년 살레시안 중 미사 참석을 희망하는 살레시안들은 담임선생님께 말씀드리고 4교시에 마리아채플로 오시면 되겠습니다.";
+ if(state.massGrade&&state.massClass)parts["미사"]="성무복지부에서 알립니다.\n오늘 4교시에는 미사가 있습니다. "+state.massGrade+"학년 "+state.massClass+"반 초대미사로 진행되오니 예비자들과 "+state.massGrade+"학년 "+state.massClass+"반 살레시안들은 모두 참석하시기 바랍니다. 1,2,3학년 살레시안 중 미사 참석을 희망하는 살레시안들은 담임선생님께 말씀드리고 4교시에 마리아채플로 오시면 되겠습니다.";
  let shelter=state.shelterGrade;
  try{const sync=JSON.parse(localStorage.getItem("smbs-shelter-sync")||"{}");if(sync[state.date])shelter=sync[state.date];}catch(e){}
- if(state.shelterMode!=="off")parts["쉼터"]="쉼터\n오늘의 쉼터 이용 학년은 "+shelter+"학년입니다.\n모든 살레시안이 함께 사용하는 공간이오니, 질서를 지키면서 깨끗하게 사용해 주시기 바랍니다.";
+ if(state.shelterMode!=="off")parts["쉼터"]="오늘의 쉼터 이용 학년은 "+shelter+"학년입니다.\n모든 살레시안이 함께 사용하는 공간이오니, 질서를 지키면서 깨끗하게 사용해 주시기 바랍니다.";
  const lunchRaw=state.lunchMode==="manual"?state.lunchManual:state.lunchResult;
  const lunch=String(lunchRaw||"").split(/[,，、\n\r]+/).map(x=>x.trim()).filter(Boolean).join(", ");
- if(lunch)parts["점심메뉴"]="점심\n오늘의 점심 메뉴는 "+lunch+"입니다.\n점심 먹기 전 반드시 손을 씻고, 식사할 때 대화는 자제해주시길 바랍니다.\n오늘은 잔반없는 날입니다. 먹을 수 있는 만큼 받고, 맛있는 점심을 남기지 않도록하여 골고루 맛있게 드시길 바랍니다.";
- if(state.catechism)parts["예비신자 교리"]="예비신자 교리\n성무복지부에서 알립니다.\n오늘은 예비신자 교리가 있는 날입니다. 예비신자 학생들은 하이패스권을 사용하여 식사를 하고, 12시 40분까지 재량활동실로 모여주시기 바랍니다.";
- (state.notices||[]).forEach((v,i)=>{if(String(v||"").trim())parts["기타 공지사항 "+(i+1)]="기타 공지사항 "+(i+1)+"\n"+String(v).trim();});
+ if(lunch)parts["점심메뉴"]="오늘의 점심 메뉴는 "+lunch+"입니다.\n점심 먹기 전 반드시 손을 씻고, 식사할 때 대화는 자제해주시길 바랍니다.\n오늘은 잔반없는 날입니다. 먹을 수 있는 만큼 받고, 맛있는 점심을 남기지 않도록하여 골고루 맛있게 드시길 바랍니다.";
+ if(state.catechism)parts["예비신자 교리"]="성무복지부에서 알립니다.\n오늘은 예비신자 교리가 있는 날입니다. 예비신자 학생들은 하이패스권을 사용하여 식사를 하고, 12시 40분까지 재량활동실로 모여주시기 바랍니다.";
+ (state.notices||[]).forEach((v,i)=>{if(String(v||"").trim())parts["기타 공지사항 "+(i+1)]=String(v).trim();});
  const ordered=(state.noticeOrder||[]).map(k=>parts[k]).filter(Boolean);
  return ["공지 사항 시간입니다. 바른 자세로, 귀 기울여 들어주세요.",...ordered].join("\n\n");
 }
