@@ -129,35 +129,55 @@ function step5(){
  return stepHead(5,"오늘 본명상 진행자를 입력하여 주십시오.","직책을 선택하고 홈 화면에서 미리 등록한 성명을 지정합니다.")+
  '<section class="panel"><div class="field"><label>직책</label><select id="speakerRole">'+roleOptions+'</select></div><div class="field '+(state.role==="기타"?"":"hidden")+'" id="customRoleWrap"><label>기타 직책</label><input class="input" id="customRole" value="'+esc(state.customRole)+'" placeholder="직책을 입력하십시오."></div><div class="field"><label>성명</label><select id="speakerName"><option value="">미리 등록된 인원을 선택하십시오.</option>'+personOptions+'</select><div class="hint">성명은 홈 화면의 ‘본명상 진행자 명단’에서 사전 등록합니다. 이 단계에서는 신규 등록하지 않습니다.</div></div><div class="preview"><div class="preview-title">방송 대본 미리보기</div>오늘 본명상은 '+esc(roleText)+' '+esc(state.speaker||"(성명 미선택)")+'님께서 진행하시겠습니다.</div><div class="actions"><button class="btn" data-go="4">이전</button><button class="btn primary" id="toFinal">다음</button></div></section>';
 }
-function scriptText(){
- const out=[];
- out.push("살레시오중학교 방송부 SMBS");
- out.push("아침 명상의 시간 대본");
- out.push("방송일: "+dateLabel(state.date));
- out.push("");
- if(state.opening.trim()){out.push("[오프닝 멘트]");out.push(state.opening.trim());out.push("");}
- const rows=birthdaysForDate();
- const students=rows.filter(r=>String(r.유형||r.type||"학생").includes("학생") && !String(r.구분||r.event||"").includes("축일"));
- const teachers=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")||String(r.구분||r.event||"").includes("축일"));
- const birthday=rows.length===0?"오늘 생일을 맞은 살레시안은 없습니다.":"오늘 생일(교직원은 축일 포함)자는 다음과 같습니다.\n"+students.map(r=>(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")).concat(teachers.map(r=>(r.부서||r.소속||"")+" "+(r.성명||r.이름||"")+" 선생님"+(String(r.구분||r.event||"").includes("축일")&&r.세례명?" (세례명: "+r.세례명+")":""))).join("\n");
- const map={
- "창체":()=>state.classPeriod?state.classPeriod+"교시 창체: "+(state.classTypes.length?state.classTypes.join(", "):"활동 안내"):"창체 안내 없음",
- "음악사랑반":()=>state.musicMode==="manual"?(state.musicManual||"음악사랑반 안내"): "음악사랑반 안내 (자동 자료 연동 대기)",
- "미사":()=>state.massGrade&&state.massClass?state.massGrade+"학년 "+state.massClass+"반 초대미사":"초대미사 안내 없음",
- "쉼터":()=>state.shelterMode==="off"?"쉼터 미운영":state.shelterGrade+"학년 쉼터 이용 안내",
- "점심메뉴":()=>state.lunchMode==="manual"?(state.lunchManual||"점심메뉴 안내"):(state.lunchResult||"점심메뉴 자동 조회 자료 없음")
- };
- state.noticeOrder.forEach(name=>{
-  const m=name.match(/^기타 공지사항 (\d+)$/);
-  let val="";
-  if(map[name])val=map[name]();
-  else if(m)val=(state.notices[Number(m[1])-1]||"").trim();
-  if(val)out.push("["+name+"]",val,"");
- });
- out.push("[생일자 및 축일 안내]",birthday,"");
- out.push("[본명상 진행자]", "오늘 본명상은 "+(state.role==="기타"?state.customRole:state.role)+" "+state.speaker+"님께서 진행하시겠습니다.","");
+
+function weekdayName(date){return ["일","월","화","수","목","금","토"][new Date(date+"T00:00:00").getDay()];}
+function dateKorean(date){const p=date.split("-");return p[0]+"년 "+p[1]+"월 "+p[2]+"일("+weekdayName(date)+"요일)";}
+function birthdayAnnouncement(){
+ const rows=birthdaysForDate(),students=rows.filter(r=>String(r.유형||r.type||"학생").includes("학생")&&!String(r.구분||r.event||"").includes("축일")),staff=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")||String(r.구분||r.event||"").includes("축일"));
+ if(!students.length&&!staff.length)return "오늘 생일을 맞은 살레시안은 없습니다.";
+ const mm=state.date.slice(5,7),dd=state.date.slice(8,10),day=weekdayName(state.date)+"요일",out=[];
+ students.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+" 오늘은 "+(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")+" 살레시안의 생일입니다."));
+ staff.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+"은 우리 학교에서 "+(r.부서||r.소속||"")+"를 담당하시는 "+(r.성명||r.이름||"")+" "+(r.세례명||"")+" 선생님의 축일입니다."));
+ out.push("하느님의 은총이 함께하는 따뜻한 하루 보내시길 바랍니다.");return out.join("\n");
+}
+function prayerAnnouncement(){
+ const may=Number(state.date.slice(5,7))===5;
+ const first="주님의 기도"+(may?"와 성모송":"")+" 바치시겠습니다. 모두 자리에서 일어섭니다. (5초 후)";
+ const father="성부와 성자와 성령의 이름으로, 아멘. 하늘에 계신 우리 아버지, 아버지의 이름이 거룩히 빛나시며 아버지의 나라가 오시며 아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지소서! 오늘 저희에게 일용할 양식을 주시고 저희에게 잘못한 이를 저희가 용서하오니 저희 죄를 용서하시고 저희를 유혹에 빠지지 않게 하시고 악에서 구하소서. 아멘.";
+ const mary="은총이 가득하신 마리아님, 기뻐하소서! 주님께서 함께 계시니 여인 중에 복되시며 태중의 아들 예수님 또한 복되시나이다. 천주의 성모 마리아님, 이제와 저희 죽을 때에 저희 죄인을 위하여 빌어 주소서. 아멘.";
+ return first+"\n"+father+(may?" "+mary:"")+" 성부와 성자와 성령의 이름으로, 아멘.\n모두 자리에 앉습니다.";
+}
+function noticesAnnouncement(){
+ const out=["공지 사항 시간입니다. 바른 자세로, 귀 기울여 들어주세요."];
+ if(state.classPeriod&&state.classTypes.length){
+  out.push("(창체)","오늘 "+state.classPeriod+"교시 창체 시간은 "+state.classTypes.join(", ")+"입니다.");
+  if(state.classTypes.includes("동아리활동"))out.push("각 동아리 활동실에서 진행되오니 "+state.classPeriod+"교시 창체시간에는 동아리 활동실로 이동하시길 바랍니다.");
+  else out.push(state.classPeriod+"교시에 각 교실에서 담임 선생님의 안내를 받으시길 바랍니다.");
+ }
+ if(state.musicMode==="manual"){if(state.musicManual.trim())out.push("(음악사랑반)",state.musicManual.trim());}
+ else {
+  const day=new Date(state.date+"T00:00:00").getDay(),music={2:"클라리넷과 색소폰",3:"밴드부",4:"전체 합주",5:"플륫, 트럼펫, 트롬본"}[day];
+  if(music)out.push("(음악사랑반)","음악사랑반 단원들에게 알립니다.",music==="전체 합주"?"오늘은 음악사랑반 전체 합주가 있는 날입니다. 음악사랑반 모든 단원들은 방과후 음악실로 모여주시길 바랍니다.":"오늘은 "+music+" 레슨이 있는 날입니다. 해당 단원들은 방과후 음악실로 모여주시길 바랍니다.");
+ }
+ if(state.massGrade&&state.massClass)out.push("(미사)","성무복지부에서 알립니다.","오늘 4교시에는 미사가 있습니다. "+state.massGrade+"학년 "+state.massClass+"반 초대미사로 진행되오니 예비자들과 "+state.massGrade+"학년 "+state.massClass+"반 살레시안들은 모두 참석하시기 바랍니다. 1,2,3학년 살레시안 중 미사 참석을 희망하는 살레시안들은 담임선생님께 말씀드리고 4교시에 마리아채플로 오시면 되겠습니다.");
+ let shelter=state.shelterGrade;try{const sync=JSON.parse(localStorage.getItem("smbs-shelter-sync")||"{}");if(sync[state.date])shelter=sync[state.date];}catch(e){}
+ if(state.shelterMode!=="off")out.push("(쉼터)","오늘의 쉼터 이용 학년은 "+shelter+"학년입니다.","모든 살레시안이 함께 사용하는 공간이오니, 질서를 지키면서 깨끗하게 사용해 주시기 바랍니다.");
+ const lunch=state.lunchMode==="manual"?state.lunchManual:state.lunchResult;
+ if(lunch)out.push("(점심)","오늘의 점심 메뉴는 "+lunch+"입니다.","점심 먹기 전 반드시 손을 씻고, 식사할 때 대화는 자제해주시길 바랍니다.","오늘은 잔반없는 날입니다. 먹을 수 있는 만큼 받고, 맛있는 점심을 남기지 않도록하여 골고루 맛있게 드시길 바랍니다.");
+ if(state.catechism)out.push("(예비신자교리)","성무복지부에서 알립니다.","오늘은 예비신자 교리가 있는 날입니다. 예비신자 학생들은 하이패스권을 사용하여 식사를 하고, 12시 40분까지 재량활동실로 모여주시기 바랍니다.");
+ (state.notices||[]).forEach((v,i)=>{if(String(v||"").trim())out.push("(기타 공지사항 "+(i+1)+")",String(v).trim());});
  return out.join("\n");
 }
+function scriptSections(){
+ const opening=["아침 명상의 시간이 곧 시작됩니다. 책상 위에 있는 물건이나 책은 서랍이나 가방에 넣어주시기 바랍니다."];
+ if(state.tvViewing)opening.push("오늘은 영상 시청이 있사오니 각 반의 TV를 켜 주시기 바랍니다.");
+ if(state.opening.trim())opening.push(state.opening.trim());
+ const role=state.role==="기타"?state.customRole:state.role, suffix=role==="성무감"?"신부님":"선생님";
+ const meditation="오늘은 우리 학교 "+role+"이신 "+state.speaker+" "+suffix+"께서 아침 명상의 시간 함께하십니다. 바른 자세로 앉고, 귀 기울여 "+(role==="성무감"?"신부님":"선생님")+" 말씀에 경청합시다."+(state.tvViewing?" 아울러 오늘은 TV 영상 시청이 있사오니 각 반의 TV 전원과 음량을 확인해 주시기 바랍니다.":"");
+ return [{heading:"1. 오프닝",body:opening.join("\n")},{heading:"2. 공지사항",body:noticesAnnouncement()},{heading:"3. 살레시안 생일(교직원은 축일 포함) 발표",body:birthdayAnnouncement()},{heading:"4. 주님의 기도",body:prayerAnnouncement()},{heading:"5. 본명상",body:meditation}];
+}
+function scriptText(){return dateKorean(state.date)+" 아침 명상의 시간\n\n"+scriptSections().map(x=>x.heading+"\n"+x.body).join("\n\n");}
+
 function step6(){
  const filename=state.date.replace(/-/g,"")+" 아침 명상의 시간 대본.hwpx";
  return stepHead(6,"생성된 대본을 다운로드하실 수 있습니다.","입력한 내용을 확인한 뒤 HWPX 문서로 생성합니다.")+
@@ -277,22 +297,46 @@ async function fetchLunch(){
   if(box)box.textContent=(school.SCHUL_NM||"학교")+" · 급식 조회 완료";toast("점심메뉴를 조회했습니다.");
  }catch(err){if(box)box.textContent="조회 실패: "+err.message;toast("급식 자동 조회에 실패했습니다.");}
 }
+
 function xml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
-function makeSection(text){
- const lines=text.split(/\r?\n/);let id=0;
- const paras=lines.map(line=>'<hp:p id="'+(id++)+'" paraPrIDRef="0" styleIDRef="0"><hp:run charPrIDRef="0"><hp:t>'+xml(line)+'</hp:t></hp:run></hp:p>').join("");
- return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
- '<hs:sec xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core"><hp:p id="'+(id++)+'" paraPrIDRef="0" styleIDRef="0"><hp:run charPrIDRef="0"><hp:secPr><hp:grid lineGrid="0" charGrid="0"/><hp:startNum pageStarts="0" page="1" pic="1" tbl="1" equation="1"/><hp:pagePr landscape="WIDELY" width="59528" height="84186" gutterType="LEFT_ONLY"><hp:margin header="4252" footer="4252" gutter="0" left="5669" right="5669" top="5669" bottom="5669"/></hp:pagePr><hp:footNotePr><hp:autoNum num="1" type="CONTINUOUS"/></hp:footNotePr><hp:endNotePr><hp:autoNum num="1" type="CONTINUOUS"/></hp:endNotePr><hp:pageBorderFill borderFillIDRef="1" textBorder="0" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="0" right="0" top="0" bottom="0"/></hp:pageBorderFill></hp:secPr></hp:run></hp:p>'+paras+'</hs:sec>';
+function makeSection(){
+ const hp="http://www.hancom.co.kr/hwpml/2011/paragraph",hs="http://www.hancom.co.kr/hwpml/2011/section";
+ const doc=document.implementation.createDocument(hs,"hs:sec",null),root=doc.documentElement;
+ root.setAttribute("xmlns:hp",hp);root.setAttribute("xmlns:hs",hs);root.setAttribute("xmlns:hc","http://www.hancom.co.kr/hwpml/2011/core");
+ function para(text,paraId,charId){
+  const p=doc.createElementNS(hp,"hp:p");p.setAttribute("id","0");p.setAttribute("paraPrIDRef",String(paraId));p.setAttribute("styleIDRef","0");p.setAttribute("pageBreak","0");p.setAttribute("columnBreak","0");p.setAttribute("merged","0");
+  const r=doc.createElementNS(hp,"hp:run");r.setAttribute("charPrIDRef",String(charId));const t=doc.createElementNS(hp,"hp:t");t.textContent=text;r.appendChild(t);p.appendChild(r);return p;
+ }
+ const sec=para("",0,0),secPr=doc.createElementNS(hp,"hp:secPr");
+ secPr.appendChild(doc.createElementNS(hp,"hp:grid"));
+ const page=doc.createElementNS(hp,"hp:pagePr");Object.entries({landscape:"WIDELY",width:"59528",height:"84186",gutterType:"LEFT_ONLY"}).forEach(([k,v])=>page.setAttribute(k,v));
+ const margin=doc.createElementNS(hp,"hp:margin");Object.entries({header:"0",footer:"0",gutter:"0",left:"2125",right:"2125",top:"2125",bottom:"2125"}).forEach(([k,v])=>margin.setAttribute(k,v));page.appendChild(margin);secPr.appendChild(page);sec.firstChild.appendChild(secPr);root.appendChild(sec);
+ function table(body,index){
+  const outer=para("",0,7),tbl=doc.createElementNS(hp,"hp:tbl");
+  Object.entries({id:String(1273284207+index),zOrder:String(index),numberingType:"TABLE",textWrap:"TOP_AND_BOTTOM",textFlow:"BOTH_SIDES",lock:"0",dropcapstyle:"None",pageBreak:"CELL",repeatHeader:"1",rowCnt:"1",colCnt:"1",cellSpacing:"0",borderFillIDRef:"3",noAdjust:"0"}).forEach(([k,v])=>tbl.setAttribute(k,v));
+  const sz=doc.createElementNS(hp,"hp:sz");Object.entries({width:"54712",widthRelTo:"ABSOLUTE",height:"8000",heightRelTo:"ABSOLUTE",protect:"0"}).forEach(([k,v])=>sz.setAttribute(k,v));tbl.appendChild(sz);
+  const pos=doc.createElementNS(hp,"hp:pos");Object.entries({treatAsChar:"1",affectLSpacing:"0",flowWithText:"1",allowOverlap:"0",holdAnchorAndSO:"0",vertRelTo:"PARA",horzRelTo:"COLUMN",vertAlign:"TOP",horzAlign:"LEFT",vertOffset:"0",horzOffset:"0"}).forEach(([k,v])=>pos.setAttribute(k,v));tbl.appendChild(pos);
+  const out=doc.createElementNS(hp,"hp:outMargin");Object.entries({left:"283",right:"283",top:"283",bottom:"283"}).forEach(([k,v])=>out.setAttribute(k,v));tbl.appendChild(out);
+  const inn=doc.createElementNS(hp,"hp:inMargin");Object.entries({left:"510",right:"510",top:"141",bottom:"141"}).forEach(([k,v])=>inn.setAttribute(k,v));tbl.appendChild(inn);
+  const tr=doc.createElementNS(hp,"hp:tr"),tc=doc.createElementNS(hp,"hp:tc");Object.entries({name:"",header:"0",hasMargin:"0",protect:"0",editable:"0",dirty:"0",borderFillIDRef:"3"}).forEach(([k,v])=>tc.setAttribute(k,v));
+  const sub=doc.createElementNS(hp,"hp:subList");Object.entries({id:"",textDirection:"HORIZONTAL",lineWrap:"BREAK",vertAlign:"CENTER",linkListIDRef:"0",linkListNextIDRef:"0",textWidth:"0",textHeight:"0",hasTextRef:"0",hasNumRef:"0"}).forEach(([k,v])=>sub.setAttribute(k,v));
+  sub.appendChild(para("",22,10));String(body||"").split("\n").forEach(line=>sub.appendChild(para(line,22,9)));
+  tc.appendChild(sub);tr.appendChild(tc);tbl.appendChild(tr);outer.firstChild.appendChild(tbl);return outer;
+ }
+ root.appendChild(para(dateKorean(state.date)+" 아침 명상의 시간",20,11));
+ scriptSections().forEach((x,i)=>{root.appendChild(para(x.heading,21,8));root.appendChild(table(x.body,i));});
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+new XMLSerializer().serializeToString(root);
 }
+
+
 function makeHeader(){
- return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
- '<hh:head xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" version="1.2" secCnt="1">'+
- '<hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>'+
- '<hh:refList><hh:fontfaces itemCnt="1"><hh:fontface lang="HANGUL" fontCnt="1"><hh:font id="0" face="함초롬바탕" type="TTF" isEmbedded="0"/></hh:fontface></hh:fontfaces>'+
- '<hh:borderFills itemCnt="1"><hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE"><hh:slash type="NONE" Crooked="0" isCounter="0" darker="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0" darker="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill></hh:borderFills>'+
- '<hh:charProperties itemCnt="1"><hh:charPr id="0" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/><hh:italic/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="0" offsetY="0"/></hh:charPr></hh:charProperties>'+
- '<hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties><hh:numberings itemCnt="1"><hh:numbering id="0" start="1"><hh:paraHead start="1" level="0" align="LEFT" useInstWidth="0" autoIndent="0" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="0"><hh:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar="."/><hh:checkable checked="0"/></hh:paraHead></hh:numbering></hh:numberings><hh:bullets itemCnt="1"><hh:bullet id="0" char="●" checked="0" useImage="0"><hh:paraHead start="1" level="0" align="LEFT" useInstWidth="0" autoIndent="0" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="BULLET" charPrIDRef="0"/></hh:bullet></hh:bullets><hh:paraProperties itemCnt="1"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK" /><hh:autoSpacing eAsianEng="0" eAsianNum="0"/></hh:paraPr></hh:paraProperties><hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList></hh:head>';
+ const fonts='<hh:fontfaces itemCnt="1"><hh:fontface lang="HANGUL" fontCnt="1"><hh:font id="0" face="굴림" type="TTF" isEmbedded="0"/></hh:fontface></hh:fontfaces>';
+ const borders='<hh:borderFills itemCnt="4">'+[1,2,3,4].map(id=>'<hh:borderFill id="'+id+'" threeD="0" shadow="0" centerLine="NONE"><hh:slash type="NONE" Crooked="0" isCounter="0" darker="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0" darker="0"/>'+["left","right","top","bottom"].map(side=>'<hh:'+side+'Border type="'+(id>=3?"SOLID":"NONE")+'" width="0.12 mm" color="#000000"/>').join("")+'<hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>').join("")+'</hh:borderFills>';
+ const chars='<hh:charProperties itemCnt="12">'+Array.from({length:12},(_,id)=>{const h=({7:1100,8:1100,9:900,10:400,11:1400})[id]||1000;return '<hh:charPr id="'+id+'" height="'+h+'" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="0" offsetY="0"/></hh:charPr>';}).join("")+'</hh:charProperties>';
+ const paras='<hh:paraProperties itemCnt="23">'+Array.from({length:23},(_,id)=>'<hh:paraPr id="'+id+'" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="'+(id===20?"CENTER":"JUSTIFY")+'" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/></hh:paraPr>').join("")+'</hh:paraProperties>';
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hh:head xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" version="1.2" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList>'+fonts+borders+chars+'<hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties><hh:numberings itemCnt="1"><hh:numbering id="0" start="1"><hh:paraHead start="1" level="0" align="LEFT" useInstWidth="0" autoIndent="0" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="0"><hh:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar="."/><hh:checkable checked="0"/></hh:paraHead></hh:numbering></hh:numberings><hh:bullets itemCnt="1"><hh:bullet id="0" char="●" checked="0" useImage="0"><hh:paraHead start="1" level="0" align="LEFT" useInstWidth="0" autoIndent="0" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="BULLET" charPrIDRef="0"/></hh:bullet></hh:bullets>'+paras+'<hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList></hh:head>';
 }
+
 async function generateHwpx(saveAs){
  if(!window.JSZip){toast("문서 생성 라이브러리를 불러오지 못했습니다.");return;}
  const textBody=scriptText();
@@ -303,7 +347,7 @@ async function generateHwpx(saveAs){
  zip.file("META-INF/container.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>');
  zip.file("Contents/content.hpf",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" unique-identifier="uid"><opf:metadata><dc:title>'+xml(name.replace(".hwpx",""))+'</dc:title><dc:language>ko</dc:language></opf:metadata><opf:manifest><opf:item id="header" href="header.xml" media-type="application/xml"/><opf:item id="section0" href="section0.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="section0"/></opf:spine></opf:package>');
  zip.file("Contents/header.xml",makeHeader());
- zip.file("Contents/section0.xml",makeSection(textBody));
+ zip.file("Contents/section0.xml",makeSection());
  zip.file("settings.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ha:HWPApplicationSetting xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app"><ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/></ha:HWPApplicationSetting>');
  zip.file("Preview/PrvText.txt",textBody);
  zip.file("META-INF/manifest.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/hwp+zip"/><manifest:file-entry manifest:full-path="Contents/content.hpf" manifest:media-type="application/xml"/><manifest:file-entry manifest:full-path="Contents/header.xml" manifest:media-type="application/xml"/><manifest:file-entry manifest:full-path="Contents/section0.xml" manifest:media-type="application/xml"/></manifest:manifest>');
