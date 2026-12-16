@@ -125,10 +125,9 @@ function step4(){
  '<section class="panel"><div class="inline" style="justify-content:space-between"><h2>생일자·축일 조회 결과</h2><span class="tag">미리보기 전용</span></div><div class="hint">방송일: '+dateLabel(state.date)+' · 엑셀에서 일치한 행 '+rows.length+'건</div><div class="preview" style="margin-top:14px">'+esc(preview)+'</div>'+(empty?'<div class="hint">홈 화면에서 월별 시트가 포함된 엑셀 명단을 등록했는지, 생일 열을 00월00일 형식으로 입력했는지 확인하십시오.</div>':'')+'<div class="actions"><button class="btn" data-go="3">이전</button><button class="btn primary" data-go="5">다음</button></div></section>';
 }
 function step5(){
- const personOptions=(state.people||[]).map(p=>'<option value="'+esc(p.name)+'" '+(state.speaker===p.name?"selected":"")+'>'+esc(p.name)+' · '+esc(p.role)+'</option>').join("");
- const roleOptions=roles.map(r=>'<option value="'+r+'" '+(state.role===r?"selected":"")+'>'+r+'</option>').join("");
- return stepHead(5,"오늘 본명상 진행자를 입력하여 주십시오.","직책을 선택하고 홈 화면에서 미리 등록한 성명을 지정합니다.")+
- '<section class="panel"><div class="field"><label>직책</label><select id="speakerRole">'+roleOptions+'</select></div><div class="field '+(state.role==="기타"?"":"hidden")+'" id="customRoleWrap"><label>기타 직책</label><input class="input" id="customRole" value="'+esc(state.customRole)+'" placeholder="직책을 입력하십시오."></div><div class="field"><label>성명</label><select id="speakerName"><option value="">미리 등록된 인원을 선택하십시오.</option>'+personOptions+'</select><div class="hint">성명은 홈 화면의 ‘본명상 진행자 명단’에서 사전 등록합니다. 이 단계에서는 신규 등록하지 않습니다.</div></div><div class="actions"><button class="btn" data-go="4">이전</button><button class="btn primary" id="toFinal">다음</button></div></section>';
+ const personOptions=(state.people||[]).map(p=>'<option value="'+esc(p.name)+'" '+(state.speaker===p.name?"selected":"")+'>'+esc(p.name)+'</option>').join("");
+ return stepHead(5,"오늘 본명상 진행자를 선택하여 주십시오.","성명만 선택하면 등록된 직책이 자동으로 적용됩니다.")+
+ '<section class="panel"><div class="field"><label>성명</label><select id="speakerName"><option value="">진행자 선택</option>'+personOptions+'</select></div><div class="actions"><button class="btn" data-go="4">이전</button><button class="btn primary" id="toFinal">다음</button></div></section>';
 }
 
 function weekdayName(date){return ["일","월","화","수","목","금","토"][new Date(date+"T00:00:00").getDay()];}
@@ -226,10 +225,8 @@ function bind(){
  if(by("addNotice"))by("addNotice").onclick=()=>{const n=state.notices.length+1;state.notices.push("");state.noticeOrder.push("기타 공지사항 "+n);save();render();};
  if(by("addOther"))by("addOther").onclick=()=>{state.notices.push("");const n=state.notices.length;state.noticeOrder.push("기타 공지사항 "+n);save();render();};
  document.querySelectorAll("[data-remove-notice]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.removeNotice);state.notices.splice(i,1);state.noticeOrder=state.noticeOrder.filter(x=>x!=="기타 공지사항 "+(i+1));state.noticeOrder=state.noticeOrder.map(x=>{const m=x.match(/^기타 공지사항 (\d+)$/);return m&&Number(m[1])>i+1?"기타 공지사항 "+(Number(m[1])-1):x;});save();render();});
- if(by("speakerRole"))by("speakerRole").onchange=e=>{state.role=e.target.value;save();render();};
- if(by("customRole"))by("customRole").oninput=e=>{state.customRole=e.target.value;save();};
- if(by("speakerName"))by("speakerName").onchange=e=>{state.speaker=e.target.value;save();render();};
- if(by("toFinal"))by("toFinal").onclick=()=>{if(!state.speaker){toast("본명상 진행자를 선택하십시오.");return;}if(state.role==="기타"&&!state.customRole.trim()){toast("기타 직책을 입력하십시오.");return;}setStep(6);};
+ if(by("speakerName"))by("speakerName").onchange=e=>{state.speaker=e.target.value;const person=(state.people||[]).find(p=>p.name===state.speaker);if(person){state.role=person.role||"기타";state.customRole="";}save();};
+ if(by("toFinal"))by("toFinal").onclick=()=>{if(!state.speaker){toast("본명상 진행자를 선택하십시오.");return;}setStep(6);};
  if(by("downloadHwpx"))by("downloadHwpx").onclick=()=>generateHwpx(false);
  if(by("downloadDocx"))by("downloadDocx").onclick=()=>generateDocx(false);
  if(by("birthdayFile"))by("birthdayFile").onchange=importBirthday;
