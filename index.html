@@ -105,9 +105,20 @@ function step3(){
  '<div class="subpanel"><h3>예비신자 교리</h3><div class="choice"><label><input type="checkbox" id="catechism" '+(state.catechism?"checked":"")+'> 오늘 예비신자 교리 있음</label></div></div><div class="subpanel"><h3>기타 공지사항</h3><div id="otherNotices">'+state.notices.map((v,i)=>'<div class="field"><label>기타 공지사항 '+(i+1)+'</label><div class="inline"><input class="input otherNotice" data-index="'+i+'" value="'+esc(v)+'" placeholder="공지사항 입력">'+(i>=3?'<button class="iconbtn" data-remove-notice="'+i+'">×</button>':'')+'</div></div>').join("")+'</div><button class="btn" id="addOther">＋ 기타 공지사항 추가</button></div>'+
  actions(2,4)+'</section>';
 }
+function birthdayDatesForBroadcast(){
+ const base=new Date(state.date+"T00:00:00"),day=base.getDay(),dates=[state.date];
+ if(day===5){
+  [1,2].forEach(offset=>{const d=new Date(base);d.setDate(d.getDate()+offset);dates.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));});
+ }
+ return dates;
+}
 function birthdaysForDate(){
- const mmdd=state.date.slice(5);
- return (state.birthdayRows||[]).filter(r=>String(r.날짜||"")===mmdd);
+ const dates=birthdayDatesForBroadcast();
+ return (state.birthdayRows||[]).filter(r=>dates.includes(state.date.slice(0,4)+"-"+String(r.날짜||"").replace("-","-")));
+}
+function birthdayRowsByDate(){
+ const dates=birthdayDatesForBroadcast();
+ return dates.map(date=>({date,rows:(state.birthdayRows||[]).filter(r=>String(r.날짜||"")===date.slice(5))})).filter(group=>group.rows.length);
 }
 function step4(){
  const rows=birthdaysForDate();
@@ -133,12 +144,36 @@ function step5(){
 function weekdayName(date){return ["일","월","화","수","목","금","토"][new Date(date+"T00:00:00").getDay()];}
 function dateKorean(date){const p=date.split("-");return p[0]+"년 "+p[1]+"월 "+p[2]+"일("+weekdayName(date)+"요일)";}
 function birthdayAnnouncement(){
- const rows=birthdaysForDate(),students=rows.filter(r=>String(r.유형||r.type||"").includes("학생")&&String(r.구분||r.event||"생일").includes("생일")),staff=rows.filter(r=>String(r.유형||r.type||"").includes("교직원")&&String(r.구분||r.event||"").includes("축일"));
- if(!students.length&&!staff.length)return "오늘 생일을 맞은 살레시안은 없습니다.";
- const mm=state.date.slice(5,7),dd=state.date.slice(8,10),day=weekdayName(state.date)+"요일",out=[];
- students.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+" 오늘은 "+(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")+" 살레시안의 생일입니다."));
- staff.forEach(r=>out.push(mm+"월 "+dd+"일 "+day+"은 우리 학교에서 "+(r.과목||"")+" 과목을 담당하시는 "+(r.성명||r.이름||"")+(r.세례명?" "+r.세례명:"")+" 선생님의 축일입니다."));
- out.push("하느님의 은총이 함께하는 따뜻한 하루 보내시길 바랍니다.");return out.join("\n");
+ const groups=birthdayRowsByDate(),out=[];
+ const describe=(date,rows)=>{
+  const mm=date.slice(5,7),dd=date.slice(8,10),day=weekdayName(date)+"요일",parts=[];
+  const students=rows.filter(r=>String(r.유형||r.type||"").includes("학생")&&String(r.구분||r.event||"생일").includes("생일"));
+  const staff=rows.filter(r=>String(r.유형||r.type||"").includes("교직원"));
+  students.forEach(r=>parts.push("오늘은 "+(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")+" 살레시안의 생일입니다."));
+  staff.forEach(r=>{
+   const event=String(r.구분||r.event||"생일");
+   const person=(r.성명||r.이름||"")+(r.세례명?" "+r.세례명:"")+" 선생님";
+   const subject=r.과목? r.과목+" 과목을 담당하시는 ":"";
+   parts.push("우리 학교에서 "+subject+person+"의 "+(event==="축일"?"축일":"생일")+"입니다.");
+  });
+  if(!parts.length)return;
+  out.push(mm+"월 "+dd+"일 "+day+" "+parts.join(" 그리고 "));
+ };
+ if(groups.length){
+  groups.forEach(g=>describe(g.date,g.rows));
+ }else if(weekdayName(state.date)==="금"){
+  out.push("오늘 생일을 맞은 살레시안은 없습니다.");
+ }
+ if(weekdayName(state.date)==="금"){
+  const dates=birthdayDatesForBroadcast();
+  dates.slice(1).forEach(date=>{
+   const rows=(state.birthdayRows||[]).filter(r=>String(r.날짜||"")===date.slice(5));
+   if(rows.length)describe(date,rows);
+  });
+ }
+ if(!out.length)return "오늘 생일을 맞은 살레시안은 없습니다.";
+ out.push("하느님의 은총이 함께하는 따뜻한 하루 보내시길 바랍니다.");
+ return out.join("\\n");
 }
 function prayerAnnouncement(){
  const may=Number(state.date.slice(5,7))===5;
