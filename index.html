@@ -144,32 +144,27 @@ function step5(){
 function weekdayName(date){return ["일","월","화","수","목","금","토"][new Date(date+"T00:00:00").getDay()];}
 function dateKorean(date){const p=date.split("-");return p[0]+"년 "+p[1]+"월 "+p[2]+"일("+weekdayName(date)+"요일)";}
 function birthdayAnnouncement(){
- const groups=birthdayRowsByDate(),out=[];
- const describe=(date,rows)=>{
+ const groups=birthdayRowsByDate(),out=[],friday=weekdayName(state.date)==="금";
+ const describe=(date,rows,isToday)=>{
   const mm=date.slice(5,7),dd=date.slice(8,10),day=weekdayName(date)+"요일",parts=[];
   const students=rows.filter(r=>String(r.유형||r.type||"").includes("학생")&&String(r.구분||r.event||"생일").includes("생일"));
   const staff=rows.filter(r=>String(r.유형||r.type||"").includes("교직원"));
-  students.forEach(r=>parts.push("오늘은 "+(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")+" 살레시안의 생일입니다."));
+  students.forEach(r=>parts.push((isToday?"오늘은 ":"")+(r.학년||"")+"학년 "+(r.반||"")+"반 "+(r.성명||r.이름||"")+" 살레시안의 생일입니다."));
   staff.forEach(r=>{
    const event=String(r.구분||r.event||"생일");
    const person=(r.성명||r.이름||"")+(r.세례명?" "+r.세례명:"")+" 선생님";
-   const subject=r.과목? r.과목+" 과목을 담당하시는 ":"";
+   const subject=r.과목?r.과목+" 과목을 담당하시는 ":"";
    parts.push("우리 학교에서 "+subject+person+"의 "+(event==="축일"?"축일":"생일")+"입니다.");
   });
-  if(!parts.length)return;
+  if(!parts.length)return false;
   out.push(mm+"월 "+dd+"일 "+day+" "+parts.join(" 그리고 "));
+  return true;
  };
- if(groups.length){
-  groups.forEach(g=>describe(g.date,g.rows));
- }else if(weekdayName(state.date)==="금"){
-  out.push("오늘 생일을 맞은 살레시안은 없습니다.");
- }
- if(weekdayName(state.date)==="금"){
-  const dates=birthdayDatesForBroadcast();
-  dates.slice(1).forEach(date=>{
-   const rows=(state.birthdayRows||[]).filter(r=>String(r.날짜||"")===date.slice(5));
-   if(rows.length)describe(date,rows);
-  });
+ const todayGroup=groups.find(g=>g.date===state.date);
+ if(todayGroup)describe(todayGroup.date,todayGroup.rows,true);
+ else if(friday)out.push("오늘 생일을 맞은 살레시안은 없습니다.");
+ if(friday){
+  groups.filter(g=>g.date!==state.date).forEach(g=>describe(g.date,g.rows,false));
  }
  if(!out.length)return "오늘 생일을 맞은 살레시안은 없습니다.";
  out.push("하느님의 은총이 함께하는 따뜻한 하루 보내시길 바랍니다.");
