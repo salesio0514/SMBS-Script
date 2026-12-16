@@ -173,7 +173,7 @@ function birthdayAnnouncement(){
  if(friday)groups.filter(g=>g.date!==state.date).forEach(g=>describe(g.date,g.rows,false));
  if(!out.length)return "오늘 생일을 맞은 살레시안은 없습니다.";
  out.push("하느님의 은총이 함께하는 따뜻한 하루 보내시길 바랍니다.");
- return out.join("\\n");
+ return out.join("\n");
 }
 function prayerAnnouncement(){
  const may=Number(state.date.slice(5,7))===5;
