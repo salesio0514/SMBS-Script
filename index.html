@@ -275,8 +275,8 @@ function importBirthday(e){
   const parseDate=value=>{
    if(value instanceof Date&&!isNaN(value))return {month:value.getMonth()+1,day:value.getDate()};
    const raw=String(value==null?"":value).trim();
-   let m=raw.match(/^(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일?$/);
-   if(!m)m=raw.match(/^(?:\\d{4}[-/.])?(\\d{1,2})[-/.](\\d{1,2})$/);
+   let m=raw.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/);
+   if(!m)m=raw.match(/^(?:\d{4}[-/.])?(\d{1,2})[-/.](\d{1,2})$/);
    if(m){const month=Number(m[1]),day=Number(m[2]);if(month>=1&&month<=12&&day>=1&&day<=31)return {month,day};}
    if(typeof value==="number"&&XLSX.SSF){const d=XLSX.SSF.parse_date_code(value);if(d&&d.m>=1&&d.m<=12&&d.d>=1&&d.d<=31)return {month:d.m,day:d.d};}
    return null;
@@ -295,7 +295,7 @@ function importBirthday(e){
     if(isTeacher){
      if(note&&!["생일","축일"].includes(note)){errors.push(sn+" "+rowNo+"행: 교사의 비고는 생일 또는 축일이어야 합니다.");return;}
      if(!room&&!number){errors.push(sn+" "+rowNo+"행: 교사는 과목 또는 담임 정보를 입력하십시오.");return;}
-     rows.push({날짜:String(date.month).padStart(2,"0")+"-"+String(date.day).padStart(2,"0"),유형:"교직원",과목:room,담임:/담임/.test(number)?number.replace(/\\s*담임\\s*/,""): "",성명:name,구분:note||"생일"});
+     rows.push({날짜:String(date.month).padStart(2,"0")+"-"+String(date.day).padStart(2,"0"),유형:"교직원",과목:room,담임:/담임/.test(number)?number.replace(/\s*담임\s*/,""): "",성명:name,구분:note||"생일"});
     }else{
      if(!["1","2","3"].includes(grade)){errors.push(sn+" "+rowNo+"행: 학년은 1, 2, 3 또는 교사로 입력하십시오.");return;}
      if(!room||!number){errors.push(sn+" "+rowNo+"행: 학생은 반과 번호를 입력하십시오.");return;}
